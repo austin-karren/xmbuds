@@ -13,8 +13,8 @@ icon for everything else. LE Audio is the premier experience. Classic modes
 are supported.
 
 The feature set is a subset of Sony's app (ADR-0003): battery, the XM6's
-listening modes, Speak-to-Chat, and connection mode (prompted, never switched
-by the app). Dictation never enters call mode (ADR-0002).
+listening modes, Speak-to-Chat, and connection mode (the user switches in the app, never the app on its own;
+ADR-0006). Dictation never enters call mode (ADR-0002).
 
 UI reference: Pods' Omarchy panel,
 [`docs/screenshots/omarchy-dictating.png`](https://github.com/superultrainc/pods/blob/661ebdd/docs/screenshots/omarchy-dictating.png)
@@ -66,8 +66,13 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
 - **Connection mode** (ADR-0003). The panel shows the mode (LE Audio, Priority
   on sound quality, Priority on stable connection) and the codec actually in
   use, read from PipeWire, so a silent fallback (sound quality but AAC) is
-  visible. When the buds are on Classic it prompts the user to switch to LE
-  Audio and never switches on its own.
+  visible. When the buds are on Classic it suggests once that the user switch to
+  LE Audio and never switches on its own (ADR-0006).
+- **First-run setup** (ADR-0006). Pods needs no system change. We need BlueZ's
+  LE Audio switched on, so the app does it on first run through one
+  polkit-guarded helper, after a read-only capability check, and disables the
+  LE Audio option with a reason when the hardware cannot. Classic is never
+  enforced away.
 - **Listening modes.** The XM6's list, from the device, not Pods' list.
 - **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
 - **The daemon** (ADR-0004). Ours; `libmdr` is a port source only.
@@ -86,10 +91,13 @@ GitHub issues are the task source; each milestone is a GitHub milestone
   test (user-run, touches pairing) and the MDR read-only probe.
 - **m2 readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
   `status.json`, Omarchy panel, all read-only.
-- **m3 controls**: writes with read-back, per ADR-0003: listening modes (Noise
+- **m3 controls** (also ADR-0006: first-run LE Audio setup, then the switcher): writes with read-back, per ADR-0003: listening modes (Noise
   Canceling, Ambient Sound, Off) with Ambient Sound's Auto or level 1 to 20
   (only when the device reports them), Speak-to-Chat, connection mode (if the device allows it;
-  otherwise a prompt only). Codec display. No multipoint switcher (the mobile app handles it).
+  otherwise a prompt only). First-run LE Audio setup (capability check,
+  `main.conf` helper, setup state in `status.json`) before the connection-mode
+  switcher, which is a state machine that expects the buds to drop and reconnect.
+  Codec display. No multipoint switcher (the mobile app handles it).
 - **m4 dictation**: only if LE Audio fails or is not adopted. HFP switching
   around dictation, replacing the forked WirePlumber script in
   `~/shokupan` (shokupan ADR-0045).

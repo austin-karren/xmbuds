@@ -12,11 +12,12 @@ follow it unless the hardware forces a difference. Record each difference in
 
 ## Never touch the system audio stack
 
-This app does not write WirePlumber or PipeWire config, does not edit
-`/etc/bluetooth/main.conf`, and never calls `SetCardProfile` as a side effect.
-The machine's audio config is meant to drift back to stock Omarchy. Anything
-that would need a system change is a decision for the owner, written as an
-ADR, not code.
+This app does not write WirePlumber or PipeWire config and never calls
+`SetCardProfile` as a side effect. It edits `/etc/bluetooth/main.conf` only
+through the first-run LE Audio setup of ADR-0006: one polkit-guarded helper,
+two keys, a backup, an undo and a read-back, on the user's press. The machine's
+audio config is meant to drift back to stock Omarchy. Anything else that would
+need a system change is a decision for the owner, written as an ADR, not code.
 
 ## Hardware is the owner's
 
