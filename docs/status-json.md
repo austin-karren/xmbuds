@@ -38,7 +38,7 @@ break a reader (a renamed key, a changed type) bumps `schema_version`.
 | Key | Type | Meaning |
 |---|---|---|
 | `schema_version` | int | `1` |
-| `connected` | bool | the control link to the buds is up and the first reads finished. `false` while connecting, when the buds are away, or when the transport cannot open |
+| `connected` | bool | the daemon holds the control link to the buds is up and the first reads finished. `false` while connecting, when the buds are away, or when the transport cannot open |
 | `model` | string \| null | `"WF-1000XM6"` from the device; `null` until read |
 | `firmware` | string \| null | e.g. `"2.0.5"`; `null` until read |
 | `battery` | object | see below, always present |
@@ -47,7 +47,7 @@ break a reader (a renamed key, a changed type) bumps `schema_version`.
 | `speak_to_chat` | bool \| null | `true` = on |
 | `connection` | object \| null | see below. `null` until read |
 | `capabilities` | object | see below, always present |
-| `in_use_by_other` | bool \| null | another host holds a live connection to the buds (ADR-0005). `null` when unknown |
+| `in_use_by_other` | bool \| null | another client holds the control link, so the daemon could not open it (ADR-0005). `null` when unknown |
 
 ### `battery`
 
@@ -113,19 +113,22 @@ the version.
 
 ### `in_use_by_other`
 
-`true` while another host (the phone) holds a live connection to the buds,
-read from the buds' paired-device list (status byte 1). That reading is
-**inferred** from libmdr's field names, not confirmed (see
-`knowledge/xm6-mdr-reads.md`). It is a hint for the panel, for example to say
-"in use on another device" instead of an error. `null` until the list is read
-and while `connected` is `false`.
+`true` when the daemon could not take the control link because another client
+holds it (the connect got `EBUSY`; ADR-0005). A frontend shows "in use by
+another app" and no controls. The daemon does not fight for the link and
+retries on the next reconnect. `false` while the daemon holds the link.
+`null` when the buds are not connected at all or the daemon has not tried yet.
+
+With `in_use_by_other: true`, `connected` is `false` (no control link), and
+every other field is as in the not-connected example except
+`in_use_by_other`.
 
 ## Examples
 
 Connected, as the XM6 read on 2026-12-04 (`knowledge/xm6-mdr-reads.log`):
 
 ```json
-{"ambient_level":"auto","battery":{"case":{"available":true,"charging":false,"level":48},"left":{"available":true,"charging":false,"level":85},"right":{"available":true,"charging":false,"level":84}},"capabilities":{"ambient_level":{"max":20,"min":1},"battery_case":true,"battery_left_right":true,"connection_mode":true,"connection_modes":["sound_quality","connection_quality","low_latency_beta"],"listening_mode":true,"speak_to_chat":true},"connected":true,"connection":{"codec":"AAC","mode":"connection_quality"},"firmware":"2.0.5","in_use_by_other":true,"listening_mode":"ambient","model":"WF-1000XM6","schema_version":1,"speak_to_chat":false}
+{"ambient_level":"auto","battery":{"case":{"available":true,"charging":false,"level":48},"left":{"available":true,"charging":false,"level":85},"right":{"available":true,"charging":false,"level":84}},"capabilities":{"ambient_level":{"max":20,"min":1},"battery_case":true,"battery_left_right":true,"connection_mode":true,"connection_modes":["sound_quality","connection_quality","low_latency_beta"],"listening_mode":true,"speak_to_chat":true},"connected":true,"connection":{"codec":"AAC","mode":"connection_quality"},"firmware":"2.0.5","in_use_by_other":false,"listening_mode":"ambient","model":"WF-1000XM6","schema_version":1,"speak_to_chat":false}
 ```
 
 Not connected (daemon running, buds away):
