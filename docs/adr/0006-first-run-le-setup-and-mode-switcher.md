@@ -65,9 +65,30 @@ acceptable only as a fallback, never a terminal.
 
 #### Options considered
 
-BlueZ LE Audio needs two things at `bluetoothd` start: D-Bus experimental
-interfaces (`Experimental`, for BAP/PACS endpoints) and the kernel ISO socket
-experiment (`KernelExperimental`, UUID `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`).
+BlueZ LE Audio needs two things at `bluetoothd` start, and both are needed
+(BlueZ 5.87 source, tag `5.87`):
+
+- **`Experimental = true`** (D-Bus experimental interfaces). `bap_profile` in
+  `profiles/audio/bap.c` is declared `.experimental = true`, and
+  `src/profile.c` refuses to probe an experimental profile unless
+  `G_DBUS_FLAG_ENABLE_EXPERIMENTAL` is set ("D-Bus experimental not enabled").
+  Without it there is no BAP at all, whatever the kernel allows.
+- **`KernelExperimental` containing the ISO socket UUID**
+  `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`. `bap.c` also checks
+  `btd_kernel_experimental_enabled(ISO_SOCKET_UUID)` and the adapter's
+  `EXP_FEAT_ISO_SOCKET` before it sets up streams.
+
+So `KernelExperimental` alone is not enough, and `Experimental = true` stays.
+
+**Trade-off, stated plainly.** `Experimental = true` is wider than "LE Audio".
+It is a single switch that turns on **every** BlueZ D-Bus interface, method and
+property BlueZ marks experimental (for example BAP's `SetConfiguration`,
+`Reconfigure`, other experimental profiles such as broadcast audio, and
+experimental adapter and device properties), for every client on the system
+bus. BlueZ has no finer switch. We accept it because LE Audio cannot work
+without it, the interfaces are still subject to BlueZ's own D-Bus policy (the
+same callers that can drive BlueZ today), and `undo` turns it back off. The
+kernel side stays narrow: only the ISO UUID is added, never `true`.
 
 1. **The package install does the enable** (a pacman hook, like Pods'
    `90-pods-user-setup.hook`; install already runs as root). Rejected as the
@@ -118,8 +139,10 @@ experiment (`KernelExperimental`, UUID `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`).
   - `undo` restores the two keys' recorded prior values.
   **What an attacker holding the active session can do with it:** restart
   `bluetooth.service` (drop every Bluetooth link for a few seconds) and set or
-  restore two keys in `[General]` to two fixed values. Nothing else: no other
-  file, no other key, no arbitrary value, no code run as root. Restarting
+  restore two keys in `[General]` to fixed values, which turns BlueZ's
+  experimental D-Bus interfaces on or off (the trade-off above). Nothing else:
+  no other file, no other key, no arbitrary value, no code run as root. The
+  in-call guard below also stops it from cutting a call. Restarting
   Bluetooth repeatedly is a nuisance the same session can already cause by
   switching Bluetooth off in the stock panel. That is the accepted risk.
 - **Consent is the in-app button**, not a password. The app calls the helper
@@ -130,9 +153,16 @@ experiment (`KernelExperimental`, UUID `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`).
   `main.conf` to `/var/lib/xmbuds/main.conf.<UTC timestamp>.bak` and record the
   two keys' prior values (or "absent") in `/var/lib/xmbuds/le-setup.json`;
   (c) set exactly two keys in `[General]` and touch nothing else:
-  `Experimental = true` and `KernelExperimental = 6fbaf188-05e0-496a-9885-d6ddfdb4e03e`
-  (the ISO-socket UUID, not `true`, so no other kernel experiment is switched
-  on); (d) write atomically (temp file, `fsync`, rename), keeping mode and
+  `Experimental = true`, and the ISO-socket UUID in `KernelExperimental`
+  (never `true`, so no other kernel experiment is switched on). The edit is a
+  line-level edit, not a rewrite: every comment, blank line, other key and
+  other section is kept byte for byte, and the stock commented-out
+  `#Experimental = false` line is left in place with the active key added
+  under `[General]`. Merging `KernelExperimental`: if absent or `false`/`off`,
+  it becomes the ISO UUID; if it is a UUID list, the ISO UUID is appended
+  (case-insensitive, no duplicate) and the others are kept in order; if it is
+  `true`/`on` (all experiments, already a superset), it is left as is. `undo`
+  restores the exact prior line (or removes the key if it was absent); (d) write atomically (temp file, `fsync`, rename), keeping mode and
   owner; (e) re-read and parse the file and require both values; on a mismatch
   restore the backup and fail; (f) restart `bluetooth.service`; (g) read back
   from BlueZ: the adapter's UUID list shows the LE Audio services (PACS
@@ -140,6 +170,15 @@ experiment (`KernelExperimental`, UUID `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`).
   restarts again and fails. `undo` restores the recorded prior values (only
   those two keys, so a later hand edit elsewhere survives), restarts, and reads
   back the same way. The restart is the helper's last mutating step both ways.
+- **In-call guard, in the helper.** `apply` and `undo` both refuse, before any
+  write, while any call or capture audio is live on any Bluetooth device,
+  because the restart drops every link. The helper checks what root can see
+  without the user's PipeWire session: the kernel's HCI connection list
+  (`HCIGETCONNLIST`) for any SCO/eSCO link (HFP call or mic audio), and BlueZ's
+  `org.bluez.MediaTransport1` objects for any LE Audio source (mic) transport in
+  state `active`. The app checks the same before it enables the button; the
+  helper's check is the one that counts, because the app's view can be stale.
+  A refusal is `Failed(InCall)` with "Finish the call first".
 - The app **never** writes `main.conf` from any other code path, and the helper
   never touches WirePlumber, PipeWire or any other file.
 - *A D-Bus-activated system service* instead of a `pkexec` helper: rejected for
@@ -205,6 +244,15 @@ fallback; the app never falls back to a terminal. If polkit refuses (not the
 active session, or no graphical agent), the state is `Failed` with that reason
 and no CLI instructions.
 
+**`xmbudsd` survives the restart.** During `apply` and `undo`, `org.bluez`
+leaves the system bus and comes back. The daemon treats that as a normal
+event, not a crash: it watches `NameOwnerChanged` for `org.bluez`, marks the
+buds disconnected and the setup state `Verifying`, drops its control link
+without retrying, and when `org.bluez` returns it re-reads the adapter and
+devices and reopens the control link once the buds reconnect by themselves
+(ADR-0005). It does not exit, and systemd does not restart it. A test with
+`xmbuds-fake` drives this: BlueZ vanishes, returns, and the status recovers.
+
 The WirePlumber `lc3` whitelist on this machine is **not** the app's to change
 (AGENTS.md). When PipeWire's active codec list excludes `lc3`, the check
 reports `unknown("PipeWire not offering LC3")` and says so. It is a property of
@@ -239,15 +287,27 @@ as a side effect of anything.
 Idle(mode)
   -> Pending(target, deadline)            user confirmed; write sent
 Pending -> LinkDropped                    expected; not an error
-        -> ReadBack                       link never dropped; read the mode now
+        -> ReadBack                       write acknowledged and no drop within
+                                          the drop window; read the mode now
+        -> ReadBack                       deadline passed with no drop and no
+                                          acknowledgement; read once, which
+                                          ends in Done or a Failed below
 LinkDropped -> Reconnecting               BlueZ shows the buds again
             -> Failed(NoReconnect)        deadline passed, buds did not come back
 Reconnecting -> ReadBack                  control link reopened once, no retry loop
+Reconnecting -> LinkDropped               a second drop: go back and wait again,
+ReadBack     -> LinkDropped                 under the same deadline (not reset)
 ReadBack -> Done(target)                  a re-read shows the target mode
          -> Failed(NotApplied)            buds are up and still on the old mode
          -> Failed(Unverified)            buds are up, mode cannot be read
 ```
 
+- **A second drop.** The buds may drop more than once while they move between
+  Classic and LE Audio (for example the Classic link goes, then the LE link
+  comes up and settles). A drop in `Reconnecting` or `ReadBack` returns to
+  `LinkDropped` and waits again; the overall deadline set at `Pending` is not
+  reset, so repeated drops still end in `Failed(NoReconnect)` and never loop
+  forever. A read in flight when the link drops is discarded, not counted.
 - **Read-back (AGENTS.md).** `Done` requires a re-read. Preferred: MDR on the
   reopened control channel. If the XM6 moves control off RFCOMM in LE Audio
   (PLAN open question 2), the read-back is what BlueZ and PipeWire show for the
