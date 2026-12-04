@@ -41,22 +41,80 @@ Pods never edits system config. Its only root code is packaging: a pacman hook
 (`pods-setup.service`, `graphical-session.target.wants`); `packaging/install.sh`
 uses `sudo` once, only for dependency packages. Its user unit is hardened
 (`NoNewPrivileges=yes`, `ProtectSystem=strict`). Pods needs no BlueZ change.
-We copy its shape (a per-user setup unit at session start, hardened daemon,
-root only at package time) and differ in that we need one root-owned edit.
+We copy its shape (the Omarchy/Arch package as the main install route, a
+per-user setup unit at session start, a hardened daemon, root only at package
+time) and differ in that we need one root-owned edit after install.
+
+Owner rule (2026-12-04): **the final app works without sudo and without a
+terminal.** The user never types a password into a CLI, and the design does
+not assume one.
 
 ## Decision
 
-### 1. One privileged path, narrow and auditable
+### 1. How the BlueZ change is made
 
-- A packaged helper, `xmbuds-le-setup`, installed root-owned under
-  `/usr/lib/xmbuds/`, and a polkit policy shipped with it. Two actions, **apply** and **undo**
-  (ids provisional: `io.xmbuds.le-audio-setup.apply`, `.undo`), default
-  `auth_admin`, no `allow_any`/`allow_inactive`. The user sees the desktop's
-  own authentication prompt, once per action. No terminal.
-- The helper is invoked by `pkexec` and takes **only a verb** (`apply`,
-  `undo`). It never takes a path, a value or a UUID from the caller; the file,
-  keys and values are constants in the helper. Tests drive the same logic as a
-  library function with a temp path; the binary has no path override.
+#### Options considered
+
+BlueZ LE Audio needs two things at `bluetoothd` start: D-Bus experimental
+interfaces (`Experimental`, for BAP/PACS endpoints) and the kernel ISO socket
+experiment (`KernelExperimental`, UUID `6fbaf188-05e0-496a-9885-d6ddfdb4e03e`).
+
+1. **The package install does the enable** (a pacman hook, like Pods'
+   `90-pods-user-setup.hook`; install already runs as root). Rejected as the
+   enabler. It edits the system before the capability check can say whether
+   the hardware supports LE Audio, with no in-app consent and no visible
+   result; it would restart Bluetooth (dropping every device, ending a call)
+   in the middle of `pacman -Syu`; and the undo would have to be a package
+   action. The package **is** kept as the route that installs the helper and
+   policy below, the one time root runs, as with any app.
+2. **A packaged polkit action for a small helper, `allow_active=yes`.**
+   Chosen. The active desktop user runs it from the app with no password and
+   no terminal, after the check passes and after pressing the in-app button.
+3. **A BlueZ mechanism that avoids editing `main.conf`.** Checked on this
+   machine (BlueZ 5.87-2, read-only):
+   - *A conf drop-in:* none. `bluetoothd` reads only
+     `$CONFIGURATION_DIRECTORY/main.conf` (`/etc/bluetooth/main.conf`); its
+     strings have no `conf.d`, and `/etc/bluetooth` has no drop-in directory.
+   - *A D-Bus switch:* none for `Experimental`. It is read once at start
+     (`main.conf` or the `-E` flag); no `org.bluez` method changes it at
+     runtime, and the adapter exposes no `ExperimentalFeatures` until it is on.
+   - *The kernel half at runtime:* the mgmt "Set Experimental Feature" command
+     (`btmgmt exp-iso`) toggles ISO sockets, but needs `CAP_NET_ADMIN`, does
+     not survive a reboot or adapter reset, and does nothing for the D-Bus half.
+   - *A systemd drop-in for `bluetooth.service`* adding `-E -K <uuid>` to
+     `ExecStart`: avoids `main.conf` but is still a root write under `/etc`, has
+     to copy the distribution's `ExecStart` line (and silently breaks when Arch
+     changes it), and hides the setting from where BlueZ documents it. Rejected.
+   So no supported mechanism avoids a root-owned, start-time setting; `main.conf`
+   is the documented one and the owner allowed it.
+
+#### The helper and its polkit action
+
+- A helper, `xmbuds-le-setup`, installed root-owned under `/usr/lib/xmbuds/` by
+  the package, with a polkit policy under `/usr/share/polkit-1/actions/`. Two
+  actions, **apply** and **undo** (ids provisional:
+  `io.xmbuds.le-audio-setup.apply`, `.undo`), each with
+  `allow_active=yes`, `allow_inactive=no`, `allow_any=no`: only a user in the
+  active local desktop session may run it, with no password prompt. SSH,
+  inactive (switched-away) sessions and other seats are refused.
+- **Why no password is acceptable.** The helper is narrow enough that what it
+  can do is what the user already consented to in the app:
+  - it takes **only a verb** (`apply`, `undo`); never a path, value or UUID.
+    The file, the two keys and their values are constants in the binary.
+    Tests drive the same logic as a library function with a temp path; the
+    installed binary has no path override;
+  - `apply` re-runs the capability check itself and refuses if it fails;
+  - it backs up, writes atomically, reads back, and rolls back on any mismatch;
+  - `undo` restores the two keys' recorded prior values.
+  **What an attacker holding the active session can do with it:** restart
+  `bluetooth.service` (drop every Bluetooth link for a few seconds) and set or
+  restore two keys in `[General]` to two fixed values. Nothing else: no other
+  file, no other key, no arbitrary value, no code run as root. Restarting
+  Bluetooth repeatedly is a nuisance the same session can already cause by
+  switching Bluetooth off in the stock panel. That is the accepted risk.
+- **Consent is the in-app button**, not a password. The app calls the helper
+  only after the user presses "Turn on LE Audio support" (or "Undo") on a card
+  that says what happens (section 2).
 - `apply` does, in order: (a) refuse unless the capability check (below) passes,
   re-run by the helper itself, not trusted from the caller; (b) copy
   `main.conf` to `/var/lib/xmbuds/main.conf.<UTC timestamp>.bak` and record the
@@ -74,20 +132,16 @@ root only at package time) and differ in that we need one root-owned edit.
   back the same way. The restart is the helper's last mutating step both ways.
 - The app **never** writes `main.conf` from any other code path, and the helper
   never touches WirePlumber, PipeWire or any other file.
+- *A D-Bus-activated system service* instead of a `pkexec` helper: rejected for
+  now, as more moving parts than a two-verb helper. Revisit if the helper grows.
 
-Why a pkexec helper and not the alternatives:
+#### Install routes
 
-- *A pacman hook that edits `main.conf` at install time* (Pods' root precedent):
-  rejected. It edits the system with no prompt and no visible result, cannot
-  show "unsupported" in the app, and does not cover `install.sh` installs.
-- *A D-Bus-activated system service*: rejected for now, as more moving parts
-  than a two-verb helper. Revisit if the helper grows.
-- *Telling the user to edit the file*: rejected by the owner.
-- *Not editing it* (ADR-0002's old position): rejected by the owner.
-
-Both install routes ship the helper and policy: the Omarchy package installs
-them as files; `install.sh` installs them with `sudo` once, the same way Pods'
-`install.sh` already uses `sudo` for dependencies.
+The Omarchy/Arch package is the main and only user route: it installs the
+helper, the policy, the units and the panel, and is the one time root runs, as
+with any app (Pods' route, `packaging/omarchy/pods/` at 661ebdd). If an
+`install.sh` is kept, it is a **developer route** only and is not something a
+user is asked to run.
 
 ### 2. Startup check and first-run flow
 
@@ -116,10 +170,10 @@ NotChecked -> Checking -> Unsupported(reason)          final until a re-check
                        -> Unknown(reason)              re-check on Retry / next login
                        -> AlreadyEnabled               config and BlueZ already show LE Audio; no prompt
                        -> Offered                      user-visible card, never a modal on login
-Offered -> Applying (user pressed "Turn on LE Audio support", polkit prompt)
+Offered -> Applying (user pressed "Turn on LE Audio support"; no password)
         -> Declined (not now; re-offered only from settings)
 Applying -> Verifying -> Enabled
-                      -> Failed(reason, rolled back)   includes "authentication cancelled"
+                      -> Failed(reason, rolled back)   includes "not the active session"
 Enabled -> Reverting (user pressed Undo in settings) -> Off / Failed
 ```
 
@@ -133,9 +187,10 @@ stream); it holds the card disabled with that reason.
 `xmbudsd` is sandboxed with `NoNewPrivileges=yes` (as Pods' unit is), which
 stops `pkexec` from working inside it. So the daemon only reports state; the
 privileged step runs from the frontend's own process (`xmbuds setup apply|undo`,
-spawned by the panel button; the user never types it). If no
-authentication agent is running the card says approval could not be asked, and
-the state is `Failed`, with no CLI instructions.
+spawned by the panel button, which calls `pkexec` on the helper; the user never
+types it). Because the action is `allow_active=yes`, no authentication agent or
+password is needed. If polkit refuses (not the active session), the state is
+`Failed` with that reason and no CLI instructions.
 
 The WirePlumber `lc3` whitelist on this machine is **not** the app's to change
 (AGENTS.md). When PipeWire's active codec list excludes `lc3`, the check
@@ -225,9 +280,9 @@ need not use the helper.
 - Restarting `bluetooth.service` disconnects every Bluetooth device, so apply is
   user-pressed and warned, never silent. One restart on first setup is the cost
   of editing `main.conf` at all (BlueZ reads it at start).
-- A new root-owned artifact (helper plus policy) enters packaging; it is the
-  security surface of this feature and is reviewed as such. `install.sh`
-  installs need one `sudo`.
+- A new root-owned artifact (helper plus `allow_active=yes` policy) enters
+  packaging; it is the security surface of this feature and is reviewed as
+  such. The user never needs `sudo`, a password or a terminal.
 - The state of setup and of the switcher is in `status.json`; frontends render
   it and need no logic.
 - If `/etc/bluetooth/main.conf` is missing or unparsable, `apply` fails closed
