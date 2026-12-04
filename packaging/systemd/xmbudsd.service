@@ -1,0 +1,43 @@
+# The user unit for xmbudsd. Not installed or started by anything in this repo:
+# the owner copies it to ~/.config/systemd/user/ when ready.
+#
+# Hardening follows packaging/systemd/podsd.service in superultrainc/pods @
+# 661ebdd (MIT): the same sandbox, minus Pods' pairing-key state directory (we
+# hold no keys) and minus its control socket (frontends read status.json).
+[Unit]
+Description=xmbuds Sony earbuds daemon
+# The MDR link needs BlueZ and the session bus, both of which arrive with the graphical session.
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/xmbudsd
+Restart=on-failure
+RestartSec=5
+
+# status.json holds battery and mode, nothing secret, but keep it private anyway.
+UMask=0077
+# systemd bind-mounts this one writable, which carves it out of the read-only home.
+# It is $XDG_STATE_HOME/xmbuds, where the daemon writes status.json.
+StateDirectory=xmbuds
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+MemoryDenyWriteExecute=yes
+# BlueZ's D-Bus is AF_UNIX; the MDR link is an AF_BLUETOOTH RFCOMM socket.
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+LimitCORE=0
+
+[Install]
+WantedBy=graphical-session.target

@@ -127,11 +127,15 @@ succeeded. This tested two clients on the same host. It does not show what
 sees while this machine holds the channel. That needs the owner's phone (issue
 #2 step 3).
 
-Until then, the safe policy is on-demand, like `sony-headphones-linux`: open
-the channel, read or write, close it. Do not hold it.
+Policy: ADR-0005 supersedes the on-demand idea. The daemon holds the link
+while the buds are connected, and a second client gets `EBUSY` and reports
+"in use by another app". Android coexistence stays untested.
 
 # Not observed
 
 - LE Audio mode: everything above is on Classic.
 - Unsolicited notifications on a state change while held: the 30 s hold saw
-  none, and nothing changed on the buds during it.
+  none, and nothing changed on the buds during it. ADR-0005's "live updates
+  need the held link" is therefore **not yet observed**. Check it when the buds
+  may be touched: hold the link, change the listening mode on the buds, and see
+  whether a frame is pushed.

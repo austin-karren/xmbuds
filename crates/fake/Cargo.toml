@@ -9,4 +9,4 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-xmbuds-proto = { path = "../proto" }
+xmbuds-proto = { path = "../proto", features = ["device-sim"] }
