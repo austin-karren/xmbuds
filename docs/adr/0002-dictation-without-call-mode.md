@@ -32,6 +32,8 @@ revisited, not worked around in code.
   PipeWire.
 - The panel shows the active connection mode and codec, so a silent fallback
   to Classic is visible (see ADR-0003).
-- Per `AGENTS.md`, nothing here edits WirePlumber, PipeWire or BlueZ config.
-  Anything LE Audio needs from the system (BlueZ `Experimental`, an `lc3`
-  entry) is the owner's change, written as an ADR.
+- Per `AGENTS.md`, nothing here edits WirePlumber or PipeWire config. The app
+  enables BlueZ LE Audio (`Experimental`, ISO `KernelExperimental` in
+  `main.conf`) itself on first run, through one privileged path (ADR-0006,
+  which amends this ADR). Anything else LE Audio needs from the system (an
+  `lc3` entry in WirePlumber) is still the owner's change, written as an ADR.
