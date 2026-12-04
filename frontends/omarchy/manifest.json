@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "xmbuds.panel",
+  "name": "XMBuds",
+  "version": "0.1.0",
+  "author": "XMBuds",
+  "license": "MIT",
+  "description": "Sony WF-1000XM6 in the Omarchy bar: battery, listening mode, Speak-to-Chat and connection mode. Read-only.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "XMBuds",
+    "description": "Battery and listening state of the connected Sony earbuds.",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": { "hideWhenDisconnected": true },
+    "schema": [
+      {
+        "key": "hideWhenDisconnected",
+        "type": "boolean",
+        "label": "Hide the icon when no earbuds are connected",
+        "defaultValue": true
+      }
+    ]
+  }
+}
