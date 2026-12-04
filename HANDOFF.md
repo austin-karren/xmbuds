@@ -44,17 +44,17 @@ mapping, where we differ and why, the milestones and six open questions.
 
 `project-resolve.sh` matches the `origin` remote against
 `~/.agents/projects.toml`, so a pack cannot exist before a remote does. The
-steps are `docs/tasks/m0-groundwork/01-remote-and-pack.md`: create the remote,
-add a registry row, run `pack-check.sh`, set `choices.md` to `tasks: markdown`,
+steps are in the m0 issue: create the remote,
+add a registry row, run `pack-check.sh`, set `choices.md` to `tasks: github`,
 `stage: none`, `comms: none`, `sync: none`, `board: none`, `lanes: none`.
 Then `/skill:fleet` from `~/workspaces/xmbuds`.
 
 ## What the fleet does first
 
-`docs/tasks/m1-spike/01-mdr-read-probe.md`. It is read-only and changes
+Issue #2, the read-only MDR probe. It is read-only and changes
 nothing on the system or the buds.
 
-`02-le-audio-test.md` is blocked on a written plan and the owner's go, because
+Issue #3, the LE Audio test, is blocked on a written plan and the owner's go, because
 it re-pairs the owner's primary call device. A dispatcher must not start it.
 
 Do not start m2 code that depends on the transport until m1's answers are in
