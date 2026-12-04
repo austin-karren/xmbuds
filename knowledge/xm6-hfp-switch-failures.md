@@ -34,4 +34,4 @@ verified:
 # Related
 
 - `docs/PLAN.md` § Goal, pain point 2.
-- LE Audio would avoid the switch entirely. See `docs/tasks/m1-spike/`.
+- LE Audio would avoid the switch entirely. See GitHub issue #3 (LE Audio test plan).

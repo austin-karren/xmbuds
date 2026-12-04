@@ -48,12 +48,12 @@ use Table::{One, Two};
 
 /// The whole read list, in the order the probe sends it.
 ///
-/// Opcodes: `0x00` CONNECT_GET_PROTOCOL_INFO, `0x02` GET_CAPABILITY_INFO,
-/// `0x04` GET_DEVICE_INFO, `0x06` GET_SUPPORT_FUNCTION, `0x12` COMMON_GET_STATUS,
-/// `0x22` POWER_GET_STATUS, `0x66` NCASM_GET_PARAM, `0xE6` AUDIO_GET_PARAM,
-/// `0xE0` AUDIO_GET_CAPABILITY, `0x42` LEA_GET_STATUS, `0xF6` SYSTEM_GET_PARAM, `0xFA`
-/// SYSTEM_GET_EXT_PARAM; table 2: `0x32` PERI_GET_STATUS, `0x36` PERI_GET_PARAM,
-/// `0x06` GET_SUPPORT_FUNCTION.
+/// Opcodes: `0x00` `CONNECT_GET_PROTOCOL_INFO`, `0x02` `GET_CAPABILITY_INFO`,
+/// `0x04` `GET_DEVICE_INFO`, `0x06` `GET_SUPPORT_FUNCTION`, `0x12` `COMMON_GET_STATUS`,
+/// `0x22` `POWER_GET_STATUS`, `0x60` `NCASM_GET_CAPABILITY`, `0x66` `NCASM_GET_PARAM`, `0xE6` `AUDIO_GET_PARAM`,
+/// `0xE0` `AUDIO_GET_CAPABILITY`, `0x42` `LEA_GET_STATUS`, `0xF6` `SYSTEM_GET_PARAM`, `0xFA`
+/// `SYSTEM_GET_EXT_PARAM`; table 2: `0x32` `PERI_GET_STATUS`, `0x36` `PERI_GET_PARAM`,
+/// `0x06` `GET_SUPPORT_FUNCTION`.
 pub const READS: &[ReadRequest] = &[
     req("protocol_info", One, 0x00, 0x00),
     req("capability_info", One, 0x02, 0x00),
@@ -69,6 +69,7 @@ pub const READS: &[ReadRequest] = &[
     req("power.lr_battery_with_threshold", One, 0x22, 0x09),
     req("power.cradle_battery_with_threshold", One, 0x22, 0x0A),
     req("common.audio_codec", One, 0x12, 0x02),
+    req("ncasm.capability.mode_nc_asm_dual_na", One, 0x60, 0x19),
     req("ncasm.mode_nc_asm_dual", One, 0x66, 0x17),
     req("ncasm.mode_nc_asm_dual_na", One, 0x66, 0x19),
     req("ncasm.asm_seamless", One, 0x66, 0x22),
@@ -76,7 +77,12 @@ pub const READS: &[ReadRequest] = &[
     req("audio.connection_mode_classic_le", One, 0xE6, 0x05),
     req("audio.connection_mode_ldac", One, 0xE6, 0x02),
     req("audio.connection_mode", One, 0xE6, 0x00),
-    req("audio.capability.connection_mode_classic_le", One, 0xE0, 0x05),
+    req(
+        "audio.capability.connection_mode_classic_le",
+        One,
+        0xE0,
+        0x05,
+    ),
     req("audio.upscaling", One, 0xE6, 0x01),
     req("audio.bgm_mode", One, 0xE6, 0x03),
     req("system.smart_talking_type2", One, 0xF6, 0x0C),
@@ -108,21 +114,21 @@ pub fn describe(table: Table, p: &[u8]) -> Option<String> {
         (One, 0x05) if rest.len() >= 2 => match rest[0] {
             0x01 | 0x02 => Some(format!(
                 "{}={:?}",
-                if rest[0] == 1 { "model_name" } else { "fw_version" },
+                if rest[0] == 1 {
+                    "model_name"
+                } else {
+                    "fw_version"
+                },
                 String::from_utf8_lossy(rest.get(2..2 + usize::from(*rest.get(1)?))?)
             )),
-            0x03 => Some(format!("series={:#04x} color={:#04x}", rest[1], rest.get(2)?)),
+            0x03 => Some(format!(
+                "series={:#04x} color={:#04x}",
+                rest[1],
+                rest.get(2)?
+            )),
             _ => None,
         },
-        (One | Two, 0x07) => {
-            let n = usize::from(*rest.get(1)?);
-            let pairs: Vec<String> = rest
-                .get(2..2 + 2 * n)?
-                .chunks(2)
-                .map(|c| format!("{:02X}:{}", c[0], c[1]))
-                .collect();
-            Some(format!("support_functions({n}) fn:priority = {}", pairs.join(" ")))
-        }
+        (One | Two, 0x07) => support_functions(rest),
         (Two, 0x37) if rest.first() == Some(&0x00) || rest.first() == Some(&0x02) => {
             Some(pairing_list(rest[0] == 0x02, &rest[1..]))
         }
@@ -141,6 +147,26 @@ pub fn describe(table: Table, p: &[u8]) -> Option<String> {
             [0x02, codec, ..] => Some(format!("codec={}", codec_name(*codec))),
             _ => None,
         },
+        (One, 0x61) if rest.len() >= 2 => {
+            // NcAsmRetCapability*AsmSeamless: [type, count, (mode, min, max, step)*]
+            let n = usize::from(rest[1]);
+            let sets: Vec<String> = rest
+                .get(2..2 + 4 * n)?
+                .chunks(4)
+                .map(|c| {
+                    format!(
+                        "ambient_mode={} level {}..={} step {}",
+                        c[0], c[1], c[2], c[3]
+                    )
+                })
+                .collect();
+            Some(format!(
+                "ncasm_capability type={:#04x} {}",
+                rest[0],
+                sets.join("; ")
+            ))
+        }
+        (One, 0x67) if rest.first() == Some(&0x19) && rest.len() >= 8 => Some(listening_mode(rest)),
         (One, 0x67) if rest.len() >= 3 => Some(format!(
             "ncasm type={:#04x} change_status={} effect={} fields={:02x?}",
             rest[0],
@@ -148,10 +174,16 @@ pub fn describe(table: Table, p: &[u8]) -> Option<String> {
             rest[2],
             &rest[3..]
         )),
+        (One, 0xE1) if rest.first() == Some(&0x05) => connection_mode_capability(rest),
         (One, 0xE7) if rest.len() >= 2 => Some(format!(
             "audio_param type={:#04x} value={:02x?} (0=sound quality, 1=connection quality)",
             rest[0],
             &rest[1..]
+        )),
+        (One, 0xF7) if rest.first() == Some(&0x0C) && rest.len() >= 3 => Some(format!(
+            "speak_to_chat={} preview={} (OnOffSettingValue: 0=on, 1=off)",
+            on_off(rest[1]),
+            on_off(rest[2])
         )),
         (One, 0xF7) if rest.len() >= 2 => Some(format!(
             "system_param type={:#04x} values={:02x?}",
@@ -160,6 +192,24 @@ pub fn describe(table: Table, p: &[u8]) -> Option<String> {
         )),
         _ => None,
     }
+}
+
+/// `NcAsmRetParamModeNcDualModeSwitchAsmSeamlessNa` (type 0x19): change
+/// status, total effect (on/off), mode (0 NC, 1 ambient), ambient sound mode
+/// (0 normal, 1 voice), ambient level, auto ambient (on/off), noise-adaptive
+/// sensitivity.
+fn listening_mode(r: &[u8]) -> String {
+    let mode = match (r[2], r[3]) {
+        (0, _) => "Off".to_string(),
+        (_, 0) => "Noise Canceling".to_string(),
+        (_, 1) if r[6] == 1 => "Ambient Sound (Auto)".to_string(),
+        (_, 1) => format!("Ambient Sound (level {})", r[5]),
+        (_, m) => format!("unknown mode {m}"),
+    };
+    format!(
+        "listening_mode={mode} [change_status={} effect={} nc_asm_mode={} voice={} level={} auto={} sensitivity={}]",
+        r[1], r[2], r[3], r[4], r[5], r[6], r[7]
+    )
 }
 
 /// Paired-device list (`PeripheralRetParamPairingDeviceManagement*`): count,
@@ -183,10 +233,56 @@ fn pairing_list(with_cod: bool, b: &[u8]) -> String {
         let Some(name) = rest.get(skip + 1..skip + 1 + len) else {
             return format!("pairing_list: truncated after {} entries", out.len());
         };
-        out.push(format!("{mac} status={status} {:?}", String::from_utf8_lossy(name)));
+        out.push(format!(
+            "{mac} status={status} {:?}",
+            String::from_utf8_lossy(name)
+        ));
         rest = &rest[skip + 1 + len..];
     }
-    format!("pairing_list({count}) playback_status={:?}: {}", rest.first(), out.join("; "))
+    format!(
+        "pairing_list({count}) playback_status={:?}: {}",
+        rest.first(),
+        out.join("; ")
+    )
+}
+
+/// `ConnectRetSupportFunction`: [type, count, (function, priority)*].
+fn support_functions(rest: &[u8]) -> Option<String> {
+    let n = usize::from(*rest.get(1)?);
+    let pairs: Vec<String> = rest
+        .get(2..2 + 2 * n)?
+        .chunks(2)
+        .map(|c| format!("{:02X}:{}", c[0], c[1]))
+        .collect();
+    Some(format!(
+        "support_functions({n}) fn:priority = {}",
+        pairs.join(" ")
+    ))
+}
+
+/// `AudioRetCapabilityConnectionModeClassicAudioLeAudio`: [type, count,
+/// `PriorMode`*, ...].
+fn connection_mode_capability(rest: &[u8]) -> Option<String> {
+    let n = usize::from(*rest.get(1)?);
+    let modes: Vec<&str> = rest
+        .get(2..2 + n)?
+        .iter()
+        .map(|m| match m {
+            0 => "sound_quality",
+            1 => "connection_quality",
+            2 => "low_latency_beta",
+            _ => "unknown",
+        })
+        .collect();
+    Some(format!("connection_mode_capability prior_modes={modes:?}"))
+}
+
+fn on_off(b: u8) -> &'static str {
+    match b {
+        0 => "on",
+        1 => "off",
+        _ => "unknown",
+    }
 }
 
 fn codec_name(b: u8) -> String {
@@ -212,10 +308,16 @@ mod tests {
     #[test]
     fn no_set_opcode_in_reads() {
         const ALLOWED: &[u8] = &[
-            0x00, 0x02, 0x04, 0x06, 0x12, 0x22, 0x32, 0x36, 0x42, 0x66, 0xE0, 0xE6, 0xF6, 0xFA,
+            0x00, 0x02, 0x04, 0x06, 0x12, 0x22, 0x32, 0x36, 0x42, 0x60, 0x66, 0xE0, 0xE6, 0xF6,
+            0xFA,
         ];
         for r in READS {
-            assert!(ALLOWED.contains(&r.payload[0]), "{} uses {:#04x}", r.name, r.payload[0]);
+            assert!(
+                ALLOWED.contains(&r.payload[0]),
+                "{} uses {:#04x}",
+                r.name,
+                r.payload[0]
+            );
         }
     }
 
@@ -226,5 +328,19 @@ mod tests {
             "left=80% (chg 0) right=81% (chg 1)"
         );
         assert_eq!(describe(One, &[0x13, 0x02, 0x30]).unwrap(), "codec=LC3");
+        assert!(
+            describe(One, &[0x67, 0x19, 0x01, 0x01, 0x01, 0x00, 0x14, 0x00, 0x00])
+                .unwrap()
+                .starts_with("listening_mode=Ambient Sound (level 20)")
+        );
+        assert!(
+            describe(One, &[0x67, 0x19, 0x01, 0x00, 0x00, 0x00, 0x14, 0x01, 0x00])
+                .unwrap()
+                .starts_with("listening_mode=Off")
+        );
+        assert_eq!(
+            describe(One, &[0x61, 0x19, 0x01, 0x00, 0x01, 0x14, 0x01]).unwrap(),
+            "ncasm_capability type=0x19 ambient_mode=0 level 1..=20 step 1"
+        );
     }
 }

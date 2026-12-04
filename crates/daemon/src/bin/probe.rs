@@ -30,11 +30,14 @@ const MDR_V2_UUID: [u8; 16] = [
 ];
 
 fn hex(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02X}")).collect::<Vec<_>>().join(" ")
+    b.iter()
+        .map(|x| format!("{x:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
-/// SDP ServiceSearchAttributeRequest for the MDR UUID, then the RFCOMM channel
-/// from the ProtocolDescriptorList (`19 00 03 08 <ch>`). Read-only.
+/// SDP `ServiceSearchAttributeRequest` for the MDR UUID, then the RFCOMM channel
+/// from the `ProtocolDescriptorList` (`19 00 03 08 <ch>`). Read-only.
 async fn find_channel(addr: Address) -> Result<u8, Box<dyn std::error::Error>> {
     let sock = SeqPacket::connect(L2Addr::new(addr, AddressType::BrEdr, 1)).await?;
     let mut params = vec![0x35, 0x11, 0x1C];
@@ -59,7 +62,10 @@ async fn find_channel(addr: Address) -> Result<u8, Box<dyn std::error::Error>> {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
-    let mac: Address = args.next().ok_or("usage: xmbuds-probe <MAC> [--hold <s>]")?.parse()?;
+    let mac: Address = args
+        .next()
+        .ok_or("usage: xmbuds-probe <MAC> [--hold <s>]")?
+        .parse()?;
     let mut hold = 0u64;
     while let Some(a) = args.next() {
         if a == "--hold" {
@@ -125,10 +131,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
-        if !got_ack {
-            println!("  (no ack for {})", r.name);
-        } else {
+        if got_ack {
             seq = 1 - seq;
+        } else {
+            println!("  (no ack for {})", r.name);
         }
         if !got_reply {
             println!("  (no reply for {})", r.name);
@@ -136,32 +142,42 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     if hold > 0 {
-        println!("holding the channel for {hold}s, logging frames");
-        let end = Instant::now() + Duration::from_secs(hold);
-        while Instant::now() < end {
-            let mut buf = [0u8; 2048];
-            match timeout(end - Instant::now(), stream.read(&mut buf)).await {
-                Ok(Ok(0)) => {
-                    println!("peer closed");
-                    break;
-                }
-                Ok(Ok(n)) => {
-                    reader.push(&buf[..n]);
-                    while let Some((raw, decoded)) = reader.next_frame() {
-                        if let Ok(f) = &decoded {
-                            if f.data_type != DataType::Ack {
-                                stream.write_all(&ack_for(f.seq)).await?;
-                            }
-                        }
-                        println!("RX {}", hex(&raw));
-                    }
-                }
-                Ok(Err(e)) => {
-                    println!("read error: {e}");
-                    break;
-                }
-                Err(_) => break,
+        hold_channel(&mut stream, &mut reader, hold).await?;
+    }
+    Ok(())
+}
+
+/// Keep the channel open for `secs`, ACK and log every frame the buds push.
+async fn hold_channel(
+    stream: &mut Stream,
+    reader: &mut FrameReader,
+    secs: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    println!("holding the channel for {secs}s, logging frames");
+    let end = Instant::now() + Duration::from_secs(secs);
+    while Instant::now() < end {
+        let mut buf = [0u8; 2048];
+        match timeout(end - Instant::now(), stream.read(&mut buf)).await {
+            Ok(Ok(0)) => {
+                println!("peer closed");
+                break;
             }
+            Ok(Ok(n)) => {
+                reader.push(&buf[..n]);
+                while let Some((raw, decoded)) = reader.next_frame() {
+                    if let Ok(f) = &decoded
+                        && f.data_type != DataType::Ack
+                    {
+                        stream.write_all(&ack_for(f.seq)).await?;
+                    }
+                    println!("RX {}", hex(&raw));
+                }
+            }
+            Ok(Err(e)) => {
+                println!("read error: {e}");
+                break;
+            }
+            Err(_) => break,
         }
     }
     Ok(())
