@@ -1,0 +1,21 @@
+[package]
+name = "buds-daemon"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "budsd"
+path = "src/main.rs"
+
+[[bin]]
+name = "buds"
+path = "src/bin/buds.rs"
+
+[dependencies]
+buds-core = { path = "../core" }
+buds-proto = { path = "../proto" }
