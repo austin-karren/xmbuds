@@ -97,7 +97,9 @@ pub struct ConnectionInfo {
     pub codec: String,
 }
 
-/// A control appears only when its capability is true or listed.
+/// A control appears only when its capability is true or listed. One flag per
+/// control is the schema (`docs/status-json.md`), so the bools stay.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Capabilities {
     pub battery_left_right: bool,

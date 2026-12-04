@@ -18,3 +18,12 @@ The libmdr licence text is at `LICENSE` in that repository (MIT).
 
 - superultrainc/pods, the architecture and frontend design.
 - VyomJain6904/sony-headphones-linux, Omarchy widget patterns.
+
+## m2 ports (superultrainc/pods @ `661ebdd`, MIT)
+
+| Our file | Ported from |
+|---|---|
+| `crates/daemon/src/state_file.rs` | `crates/daemon/src/daemon/state_file.rs` (path rule, temp file plus atomic rename, drop equal states, retry a failed write, remove on exit) |
+| `crates/core/src/status.rs` | `crates/core/src/status.rs` (one value to one line of sorted-key JSON; `schema_version`) |
+| `packaging/systemd/xmbudsd.service` | `packaging/systemd/podsd.service` (the sandbox directives) |
+| `crates/daemon/src/cli.rs`, `src/bin/xmbuds.rs` | `pods status` / `pods watch` behaviour |

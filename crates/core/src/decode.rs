@@ -63,7 +63,9 @@ impl Readings {
             (0x61, [0x19, n, sets @ ..]) => {
                 let sets = sets.get(..4 * usize::from(*n)).unwrap_or_default();
                 self.ambient_range = sets
-                    .chunks_exact(4)
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
                     .find(|c| c[0] == 0)
                     .map(|c| (c[1], c[2]));
             }

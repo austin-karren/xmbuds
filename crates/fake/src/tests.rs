@@ -98,7 +98,7 @@ fn set_reply_changes_what_the_buds_say() {
 #[test]
 fn host_acks_get_no_answer() {
     let mut buds = FakeBuds::xm6();
-    assert!(buds.handle(&ack_for(0)).is_empty());
+    assert_eq!(buds.handle(&ack_for(0)), Vec::<Vec<u8>>::new());
 }
 
 #[test]

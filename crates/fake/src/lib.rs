@@ -3,7 +3,7 @@
 //! It answers the GET reads in `xmbuds_proto::READS`. The replies are the ones
 //! the owner's buds gave in `knowledge/xm6-mdr-reads.log` (run 5, 2026-12-04),
 //! loaded from a copy of that log at build time, so the fake cannot drift from
-//! what was observed. A request the real buds ACKed without a reply (not
+//! what was observed. A request the real buds `ACK`ed without a reply (not
 //! supported) gets the same here: an ACK and nothing else.
 //!
 //! The fake only reads requests and never writes state of its own; tests change
