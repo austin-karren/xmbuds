@@ -52,7 +52,7 @@ Panel {
     foreground: root.markInk
     tooltipText: Model.barTooltip(svc.daemonReachable, svc.status)
     iconComponent: Component {
-      BudsIcon { iconSize: button.iconSize; color: button.foreground }
+      BudsIcon { iconSize: button.iconSize; color: button.foreground; mono: true }
     }
     onPressed: function (buttonCode) { root.toggle() }
   }

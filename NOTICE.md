@@ -24,6 +24,7 @@ Source: superultrainc/pods @ `661ebdd`.
 | `frontends/omarchy/Service.qml` | `Service.qml` (watch plus `head` read, directory re-arm; every setter dropped) |
 | `frontends/omarchy/Panel.qml`, `PanelBody.qml` | `Panel.qml` (section order, bar button, KeyboardPanel wiring) |
 | `frontends/omarchy/BatteryRow.qml`, `ModeRow.qml`, `LevelRow.qml`, `SwitchRow.qml`, `ToggleMark.qml`, `ValueRow.qml` | `PodRow.qml`, `ModeRow.qml`, `SliderRow.qml`, `ToggleRow.qml`, `ValueRow.qml` (row layouts, made display-only) |
+| `frontends/omarchy/BudsIcon.qml` | `AirPodsIcon.qml` (ink-box fitting, device-pixel rasterisation, detail dropped below a pixel threshold; the art is our own two-tone XM6 drawing with a one-tone bar variant, no Apple art) |
 | `frontends/omarchy/manifest.json`, `preview/` | `manifest.json`; `tests/harness/` (the run-in-a-temporary-state-home idea) |
 
 The Pods licence text is at `LICENSE` in that repository (MIT).
