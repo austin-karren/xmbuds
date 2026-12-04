@@ -7,3 +7,8 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[features]
+# Device-side frame builder for `xmbuds-fake` only. Nothing that talks to real
+# buds enables it; the host send path is `ReadRequest::frame` and `ack_for`.
+device-sim = []

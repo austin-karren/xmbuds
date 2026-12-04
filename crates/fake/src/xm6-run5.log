@@ -1,0 +1,240 @@
+# xmbuds-probe, run 5, 2026-12-04 13:10 -07:00. MACs and other devices' names redacted.
+SDP TX 06 00 01 00 1D 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 FF FF 35 05 0A 00 00 FF FF 00
+SDP RX 07 00 01 00 5B 00 58 36 00 55 36 00 52 09 00 00 0A 20 00 00 00 09 00 01 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 09 00 04 35 0C 35 03 19 01 00 35 05 19 00 03 08 09 09 00 05 35 03 19 10 02 09 00 06 35 09 09 65 6E 09 00 6A 09 01 00 09 00 09 35 08 35 06 19 11 01 09 01 02 00
+rfcomm channel 9
+connected
+TX protocol_info                            3E 0C 00 00 00 00 02 00 00 0E 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=01 00 03 00 30 33 00 00 protocol_version=50343987 table1_enable_disable=0 table2_enable_disable=0
+TX capability_info                          3E 0C 01 00 00 00 02 02 00 11 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=03 00 0B 11 35 38 3A 31 38 3A 36 32 3A 78 78 3A 78 78 3A 78 78 
+TX device_info.fw_version                   3E 0C 00 00 00 00 02 04 02 14 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=05 02 05 32 2E 30 2E 35 fw_version="2.0.5"
+TX device_info.model_name                   3E 0C 01 00 00 00 02 04 01 14 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=05 01 0A 57 46 2D 31 30 30 30 58 4D 36 model_name="WF-1000XM6"
+TX device_info.series_and_color             3E 0C 00 00 00 00 02 04 03 15 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=05 03 30 01 series=0x30 color=0x01
+TX support_function.t1                      3E 0C 01 00 00 00 02 06 00 15 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=07 00 31 10 FF 12 FF 13 FF 14 FF 15 FF 16 FF 17 FF 23 FF 25 38 11 FF 27 FF 29 FF 2A FF 92 FF 57 13 56 FF 6D 0B 71 02 90 FF A1 14 C1 FF C2 FF E2 1D F1 3A FC 0D F6 35 F9 43 D1 3D D4 3B 94 FF 40 30 42 3C 44 FF FF 2F 2B 36 19 FF F3 28 E6 0E E7 1C D2 22 EB 10 B7 17 FD 2D B6 1F B0 44 B2 45 B8 21 34 41 F4 25 support_functions(49) fn:priority = 10:255 12:255 13:255 14:255 15:255 16:255 17:255 23:255 25:56 11:255 27:255 29:255 2A:255 92:255 57:19 56:255 6D:11 71:2 90:255 A1:20 C1:255 C2:255 E2:29 F1:58 FC:13 F6:53 F9:67 D1:61 D4:59 94:255 40:48 42:60 44:255 FF:47 2B:54 19:255 F3:40 E6:14 E7:28 D2:34 EB:16 B7:23 FD:45 B6:31 B0:68 B2:69 B8:33 34:65 F4:37
+TX support_function.t2                      3E 0E 00 00 00 00 02 06 00 16 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=07 00 11 42 3F 53 FF 54 FF F1 FF 60 FF 61 FF F2 FF 63 FF F6 34 F5 27 22 37 F9 33 34 FF FD FF F8 32 33 05 31 FF support_functions(17) fn:priority = 42:63 53:255 54:255 F1:255 60:255 61:255 F2:255 63:255 F6:52 F5:39 22:55 F9:51 34:255 FD:255 F8:50 33:5 31:255
+TX power.battery                            3E 0C 01 00 00 00 02 22 00 31 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=23 00 54 00 battery=84% charging=0
+TX power.left_right_battery                 3E 0C 00 00 00 00 02 22 01 31 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=23 01 55 00 54 00 left=85% (chg 0) right=84% (chg 0)
+TX power.cradle_battery                     3E 0C 01 00 00 00 02 22 02 33 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=23 02 30 00 case=48% (chg 0)
+TX power.battery_with_threshold             3E 0C 00 00 00 00 02 22 08 38 3C
+RX ack seq=1
+  (no reply for power.battery_with_threshold)
+TX power.lr_battery_with_threshold          3E 0C 01 00 00 00 02 22 09 3A 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=23 09 55 00 54 00 64 64 
+TX power.cradle_battery_with_threshold      3E 0C 00 00 00 00 02 22 0A 3A 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=23 0A 30 00 1E 
+TX common.audio_codec                       3E 0C 01 00 00 00 02 12 02 23 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=13 02 02 codec=AAC
+TX ncasm.capability.mode_nc_asm_dual_na     3E 0C 00 00 00 00 02 60 19 87 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=61 19 02 00 01 14 01 01 01 14 01 ncasm_capability type=0x19 ambient_mode=0 level 1..=20 step 1; ambient_mode=1 level 1..=20 step 1
+TX ncasm.mode_nc_asm_dual                   3E 0C 01 00 00 00 02 66 17 8C 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=67 17 00 00 00 00 00 ncasm type=0x17 change_status=0 effect=0 fields=[00, 00, 00]
+TX ncasm.mode_nc_asm_dual_na                3E 0C 00 00 00 00 02 66 19 8D 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=67 19 01 01 01 00 14 01 00 listening_mode=Ambient Sound (Auto) [change_status=1 effect=1 nc_asm_mode=1 voice=0 level=20 auto=1 sensitivity=0]
+TX ncasm.asm_seamless                       3E 0C 01 00 00 00 02 66 22 97 3C
+RX ack seq=0
+  (no reply for ncasm.asm_seamless)
+TX ncasm.nc_amb_toggle                      3E 0C 00 00 00 00 02 66 30 A4 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=67 30 02 
+TX audio.connection_mode_classic_le         3E 0C 01 00 00 00 02 E6 05 FA 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=E7 05 01 audio_param type=0x05 value=[01] (0=sound quality, 1=connection quality)
+TX audio.connection_mode_ldac               3E 0C 00 00 00 00 02 E6 02 F6 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=E7 02 01 audio_param type=0x02 value=[01] (0=sound quality, 1=connection quality)
+TX audio.connection_mode                    3E 0C 01 00 00 00 02 E6 00 F5 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=E7 00 01 audio_param type=0x00 value=[01] (0=sound quality, 1=connection quality)
+TX audio.capability.connection_mode_classic_le 3E 0C 00 00 00 00 02 E0 05 F3 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=E1 05 03 00 01 02 00 connection_mode_capability prior_modes=["sound_quality", "connection_quality", "low_latency_beta"]
+TX audio.upscaling                          3E 0C 01 00 00 00 02 E6 01 F6 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=E7 01 00 audio_param type=0x01 value=[00] (0=sound quality, 1=connection quality)
+TX audio.bgm_mode                           3E 0C 00 00 00 00 02 E6 03 F7 3C
+RX ack seq=1
+  (no reply for audio.bgm_mode)
+TX system.smart_talking_type2               3E 0C 01 00 00 00 02 F6 0C 11 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=F7 0C 01 01 speak_to_chat=off preview=off (OnOffSettingValue: 0=on, 1=off)
+TX system.smart_talking_type2.ext           3E 0C 00 00 00 00 02 FA 0C 14 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=FB 0C 00 01 
+TX system.playback_control_by_wearing       3E 0C 01 00 00 00 02 F6 01 06 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=F7 01 00 system_param type=0x01 values=[00]
+TX lea.status.0x00                          3E 0C 00 00 00 00 02 42 00 50 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=43 00 00 02 02 lea_status type=0x00 values=[00, 02, 02]
+TX lea.status.0x02                          3E 0C 01 00 00 00 02 42 02 53 3C
+RX ack seq=0
+  (no reply for lea.status.0x02)
+TX lea.status.0x0c_classic_only_le_classic  3E 0C 00 00 00 00 02 42 0C 5C 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=43 0C 00 lea_status type=0x0c values=[00]
+TX peripheral.status.pairing_cod            3E 0E 01 00 00 00 02 32 02 45 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=33 02 00 00 
+TX peripheral.param.pairing_cod             3E 0E 00 00 00 00 02 36 02 48 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=37 02 07 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 02 6C 01 04 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 16 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 1B 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0C 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 02 pairing_list [names and MACs redacted]
+TX peripheral.status.pairing_classic        3E 0E 01 00 00 00 02 32 00 43 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=33 00 00 00 
+TX peripheral.param.pairing_classic         3E 0E 00 00 00 00 02 36 00 46 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=37 00 07 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 02 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 16 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 1B 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0C 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 02 pairing_list [names and MACs redacted]
+TX peripheral.param.source_switch           3E 0E 01 00 00 00 02 36 01 48 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=37 01 01 
+TX peripheral.param.music_hand_over         3E 0E 00 00 00 00 02 36 03 49 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=37 03 01 
+
+# Two-client check. Client A: xmbuds-probe <MAC> --hold 30. Client B: xmbuds-probe <MAC>, 5 s later.
+## A
+SDP TX 06 00 01 00 1D 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 FF FF 35 05 0A 00 00 FF FF 00
+SDP RX 07 00 01 00 5B 00 58 36 00 55 36 00 52 09 00 00 0A 20 00 00 00 09 00 01 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 09 00 04 35 0C 35 03 19 01 00 35 05 19 00 03 08 09 09 00 05 35 03 19 10 02 09 00 06 35 09 09 65 6E 09 00 6A 09 01 00 09 00 09 35 08 35 06 19 11 01 09 01 02 00
+rfcomm channel 9
+connected
+TX protocol_info                            3E 0C 00 00 00 00 02 00 00 0E 3C
+  (no ack for protocol_info)
+  (no reply for protocol_info)
+TX capability_info                          3E 0C 00 00 00 00 02 02 00 10 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=03 00 0B 11 35 38 3A 31 38 3A 36 32 3A 78 78 3A 78 78 3A 78 78 
+TX device_info.fw_version                   3E 0C 01 00 00 00 02 04 02 15 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=05 02 05 32 2E 30 2E 35 fw_version="2.0.5"
+TX device_info.model_name                   3E 0C 00 00 00 00 02 04 01 13 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=05 01 0A 57 46 2D 31 30 30 30 58 4D 36 model_name="WF-1000XM6"
+TX device_info.series_and_color             3E 0C 01 00 00 00 02 04 03 16 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=05 03 30 01 series=0x30 color=0x01
+TX support_function.t1                      3E 0C 00 00 00 00 02 06 00 14 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=07 00 31 10 FF 12 FF 13 FF 14 FF 15 FF 16 FF 17 FF 23 FF 25 38 11 FF 27 FF 29 FF 2A FF 92 FF 57 13 56 FF 6D 0B 71 02 90 FF A1 14 C1 FF C2 FF E2 1D F1 3A FC 0D F6 35 F9 43 D1 3D D4 3B 94 FF 40 30 42 3C 44 FF FF 2F 2B 36 19 FF F3 28 E6 0E E7 1C D2 22 EB 10 B7 17 FD 2D B6 1F B0 44 B2 45 B8 21 34 41 F4 25 support_functions(49) fn:priority = 10:255 12:255 13:255 14:255 15:255 16:255 17:255 23:255 25:56 11:255 27:255 29:255 2A:255 92:255 57:19 56:255 6D:11 71:2 90:255 A1:20 C1:255 C2:255 E2:29 F1:58 FC:13 F6:53 F9:67 D1:61 D4:59 94:255 40:48 42:60 44:255 FF:47 2B:54 19:255 F3:40 E6:14 E7:28 D2:34 EB:16 B7:23 FD:45 B6:31 B0:68 B2:69 B8:33 34:65 F4:37
+TX support_function.t2                      3E 0E 01 00 00 00 02 06 00 17 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=07 00 11 42 3F 53 FF 54 FF F1 FF 60 FF 61 FF F2 FF 63 FF F6 34 F5 27 22 37 F9 33 34 FF FD FF F8 32 33 05 31 FF support_functions(17) fn:priority = 42:63 53:255 54:255 F1:255 60:255 61:255 F2:255 63:255 F6:52 F5:39 22:55 F9:51 34:255 FD:255 F8:50 33:5 31:255
+TX power.battery                            3E 0C 00 00 00 00 02 22 00 30 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=23 00 54 00 battery=84% charging=0
+TX power.left_right_battery                 3E 0C 01 00 00 00 02 22 01 32 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=23 01 55 00 54 00 left=85% (chg 0) right=84% (chg 0)
+TX power.cradle_battery                     3E 0C 00 00 00 00 02 22 02 32 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=23 02 30 00 case=48% (chg 0)
+TX power.battery_with_threshold             3E 0C 01 00 00 00 02 22 08 39 3C
+RX ack seq=0
+  (no reply for power.battery_with_threshold)
+TX power.lr_battery_with_threshold          3E 0C 00 00 00 00 02 22 09 39 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=23 09 55 00 54 00 64 64 
+TX power.cradle_battery_with_threshold      3E 0C 01 00 00 00 02 22 0A 3B 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=23 0A 30 00 1E 
+TX common.audio_codec                       3E 0C 00 00 00 00 02 12 02 22 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=13 02 02 codec=AAC
+TX ncasm.capability.mode_nc_asm_dual_na     3E 0C 01 00 00 00 02 60 19 88 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=61 19 02 00 01 14 01 01 01 14 01 ncasm_capability type=0x19 ambient_mode=0 level 1..=20 step 1; ambient_mode=1 level 1..=20 step 1
+TX ncasm.mode_nc_asm_dual                   3E 0C 00 00 00 00 02 66 17 8B 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=67 17 00 00 00 00 00 ncasm type=0x17 change_status=0 effect=0 fields=[00, 00, 00]
+TX ncasm.mode_nc_asm_dual_na                3E 0C 01 00 00 00 02 66 19 8E 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=67 19 01 01 01 00 14 01 00 listening_mode=Ambient Sound (Auto) [change_status=1 effect=1 nc_asm_mode=1 voice=0 level=20 auto=1 sensitivity=0]
+TX ncasm.asm_seamless                       3E 0C 00 00 00 00 02 66 22 96 3C
+RX ack seq=1
+  (no reply for ncasm.asm_seamless)
+TX ncasm.nc_amb_toggle                      3E 0C 01 00 00 00 02 66 30 A5 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=67 30 02 
+TX audio.connection_mode_classic_le         3E 0C 00 00 00 00 02 E6 05 F9 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=E7 05 01 audio_param type=0x05 value=[01] (0=sound quality, 1=connection quality)
+TX audio.connection_mode_ldac               3E 0C 01 00 00 00 02 E6 02 F7 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=E7 02 01 audio_param type=0x02 value=[01] (0=sound quality, 1=connection quality)
+TX audio.connection_mode                    3E 0C 00 00 00 00 02 E6 00 F4 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=E7 00 01 audio_param type=0x00 value=[01] (0=sound quality, 1=connection quality)
+TX audio.capability.connection_mode_classic_le 3E 0C 01 00 00 00 02 E0 05 F4 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=E1 05 03 00 01 02 00 connection_mode_capability prior_modes=["sound_quality", "connection_quality", "low_latency_beta"]
+TX audio.upscaling                          3E 0C 00 00 00 00 02 E6 01 F5 3C
+RX ack seq=1
+RX reply DataMdr seq=1 payload=E7 01 00 audio_param type=0x01 value=[00] (0=sound quality, 1=connection quality)
+TX audio.bgm_mode                           3E 0C 01 00 00 00 02 E6 03 F8 3C
+RX ack seq=0
+  (no reply for audio.bgm_mode)
+TX system.smart_talking_type2               3E 0C 00 00 00 00 02 F6 0C 10 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=F7 0C 01 01 speak_to_chat=off preview=off (OnOffSettingValue: 0=on, 1=off)
+TX system.smart_talking_type2.ext           3E 0C 01 00 00 00 02 FA 0C 15 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=FB 0C 00 01 
+TX system.playback_control_by_wearing       3E 0C 00 00 00 00 02 F6 01 05 3C
+RX ack seq=1
+RX reply DataMdr seq=0 payload=F7 01 00 system_param type=0x01 values=[00]
+TX lea.status.0x00                          3E 0C 01 00 00 00 02 42 00 51 3C
+RX ack seq=0
+RX reply DataMdr seq=1 payload=43 00 00 02 02 lea_status type=0x00 values=[00, 02, 02]
+TX lea.status.0x02                          3E 0C 00 00 00 00 02 42 02 52 3C
+RX ack seq=1
+  (no reply for lea.status.0x02)
+TX lea.status.0x0c_classic_only_le_classic  3E 0C 01 00 00 00 02 42 0C 5D 3C
+RX ack seq=0
+RX reply DataMdr seq=0 payload=43 0C 00 lea_status type=0x0c values=[00]
+TX peripheral.status.pairing_cod            3E 0E 00 00 00 00 02 32 02 44 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=33 02 00 00 
+TX peripheral.param.pairing_cod             3E 0E 01 00 00 00 02 36 02 49 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=37 02 07 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 02 6C 01 04 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 16 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 1B 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0C 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 FF FF FF 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 02 pairing_list [names and MACs redacted]
+TX peripheral.status.pairing_classic        3E 0E 00 00 00 00 02 32 00 42 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=33 00 00 00 
+TX peripheral.param.pairing_classic         3E 0E 01 00 00 00 02 36 00 47 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=37 00 07 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 02 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 16 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 1B 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 11 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0C 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 3A 78 78 00 0E 78 78 78 78 78 78 78 78 78 78 78 78 78 78 02 pairing_list [names and MACs redacted]
+TX peripheral.param.source_switch           3E 0E 00 00 00 00 02 36 01 47 3C
+RX ack seq=1
+RX reply DataMdrNo2 seq=1 payload=37 01 01 
+TX peripheral.param.music_hand_over         3E 0E 01 00 00 00 02 36 03 4A 3C
+RX ack seq=0
+RX reply DataMdrNo2 seq=0 payload=37 03 01 
+holding the channel for 30s, logging frames
+## B
+SDP TX 06 00 01 00 1D 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 FF FF 35 05 0A 00 00 FF FF 00
+SDP RX 07 00 01 00 5B 00 58 36 00 55 36 00 52 09 00 00 0A 20 00 00 00 09 00 01 35 11 1C 95 6C 7B 26 D4 9A 4B A8 B0 3F B1 7D 39 3C B6 E2 09 00 04 35 0C 35 03 19 01 00 35 05 19 00 03 08 09 09 00 05 35 03 19 10 02 09 00 06 35 09 09 65 6E 09 00 6A 09 01 00 09 00 09 35 08 35 06 19 11 01 09 01 02 00
+rfcomm channel 9
+Error: Os { code: 16, kind: ResourceBusy, message: "Device or resource busy" }

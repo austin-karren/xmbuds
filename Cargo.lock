@@ -505,6 +505,8 @@ dependencies = [
 name = "xmbuds-core"
 version = "0.0.0"
 dependencies = [
+ "serde_json",
+ "xmbuds-fake",
  "xmbuds-proto",
 ]
 

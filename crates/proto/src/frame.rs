@@ -115,6 +115,15 @@ pub(crate) fn pack(data_type: DataType, seq: u8, payload: &[u8]) -> Vec<u8> {
     out
 }
 
+/// Build a frame as the **device** would send it. For the simulated buds in
+/// `xmbuds-fake` only: behind the `device-sim` feature, which the daemon does
+/// not enable. The host never builds arbitrary frames.
+#[cfg(feature = "device-sim")]
+#[must_use]
+pub fn device_frame(data_type: DataType, seq: u8, payload: &[u8]) -> Vec<u8> {
+    pack(data_type, seq, payload)
+}
+
 /// The ACK for a received frame with sequence number `seq`.
 #[must_use]
 pub fn ack_for(seq: u8) -> Vec<u8> {
