@@ -12,6 +12,14 @@ AirPods app). Desktop-agnostic: Omarchy, GNOME Shell, KDE Plasma, and a tray
 icon for everything else. LE Audio is the premier experience. Classic modes
 are supported.
 
+The feature set is a subset of Sony's app (ADR-0003): battery, the XM6's
+listening modes, Speak-to-Chat, and connection mode (prompted, never switched
+by the app). Dictation never enters call mode (ADR-0002).
+
+UI reference: Pods' Omarchy panel,
+[`docs/screenshots/omarchy-dictating.png`](https://github.com/superultrainc/pods/blob/661ebdd/docs/screenshots/omarchy-dictating.png)
+in superultrainc/pods, styled with the Omarchy theme so it follows theme changes.
+
 The owner's three pain points, which every milestone should move:
 
 1. **Multipoint.** A dictation app holding the buds' mic kept them in HFP, so
@@ -21,8 +29,8 @@ The owner's three pain points, which every milestone should move:
 2. **Dictation.** On Classic, the mic needs HFP, which costs a start-up delay,
    call-quality playback, and a fragile A2DP→HFP switch (see
    `knowledge/xm6-hfp-switch-failures.md`).
-3. **The phone app.** Noise control, Speak-to-Chat, connection mode and device
-   switching should live in the desktop bar, not only on Android.
+3. **The phone app.** Battery, listening modes, Speak-to-Chat and connection
+   mode should live in the desktop bar, not only on Android.
 
 ## Shape (copied from Pods on purpose)
 
@@ -50,35 +58,42 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
 
 ## Where we differ from Pods, and why
 
-- **The mic.** AirPods expose a private uplink (AACP/DoAP) so Pods never uses
-  HFP. Sony has no known equivalent. The XM6's escape from HFP is LE Audio
-  (BAP/LC3), which BlueZ and PipeWire carry, not this daemon. On Classic, the
-  daemon may later drive the HFP switch around dictation (milestone 4,
-  conditional).
-- **Connection mode.** The panel shows the mode (LE Audio, Priority on sound
-  quality, Priority on stable connection) and the codec actually in use, read
-  from PipeWire, so a silent fallback (sound quality but AAC) is visible.
-- **Multipoint.** A device switcher Pods does not have.
+- **The mic** (ADR-0002). AirPods expose a private uplink (AACP/DoAP) so Pods
+  never uses HFP. Sony has no known equivalent. The XM6's escape from HFP is
+  LE Audio (BAP/LC3), which BlueZ and PipeWire carry, not this daemon.
+  Dictation without call mode is part of the target UX. HFP switching
+  (milestone 4) is only a fallback.
+- **Connection mode** (ADR-0003). The panel shows the mode (LE Audio, Priority
+  on sound quality, Priority on stable connection) and the codec actually in
+  use, read from PipeWire, so a silent fallback (sound quality but AAC) is
+  visible. When the buds are on Classic it prompts the user to switch to LE
+  Audio and never switches on its own.
+- **Listening modes.** The XM6's list, from the device, not Pods' list.
+- **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
+- **The daemon** (ADR-0004). Ours; `libmdr` is a port source only.
 - **Control link sharing.** Sony's phone app uses the same RFCOMM control
   channel. The daemon needs a sharing policy (on-demand like
   `VyomJain6904/sony-headphones-linux`, or held), decided after the spike.
 
 ## Milestones
 
-Each milestone is a directory in `docs/tasks/` (markdown task source).
+GitHub issues are the task source; each milestone is a GitHub milestone
+(`docs/tasks/README.md`).
 
-- **m0-groundwork**: this stub. Done when the pack exists and a fleet can start.
-- **m1-spike**: answer the open questions before any real code. The LE Audio
+- **m0 groundwork**: done when the pack exists, a fleet can start, and the
+  scope ADRs are merged.
+- **m1 spike**: answer the open questions before any real code. The LE Audio
   test (user-run, touches pairing) and the MDR read-only probe.
-- **m2-readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
+- **m2 readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
   `status.json`, Omarchy panel, all read-only.
-- **m3-controls**: writes with read-back: noise control, ambient level, focus
-  on voice, Speak-to-Chat, connection mode (if the device allows it),
-  multipoint device switch. Codec display.
-- **m4-dictation**: only if LE Audio fails or is not adopted. HFP switching
+- **m3 controls**: writes with read-back, per ADR-0003: listening modes (Noise
+  Canceling, Ambient Sound, Off) with Ambient Sound's Auto or level 1 to 20
+  (only when the device reports them), Speak-to-Chat, connection mode (if the device allows it;
+  otherwise a prompt only). Codec display. No multipoint switcher (the mobile app handles it).
+- **m4 dictation**: only if LE Audio fails or is not adopted. HFP switching
   around dictation, replacing the forked WirePlumber script in
   `~/shokupan` (shokupan ADR-0045).
-- **m5-desktops**: GNOME extension, Plasma widget, SNI tray, packaging.
+- **m5 desktops**: GNOME extension, Plasma widget, SNI tray, packaging.
 
 m1 decides the shape of m3 and m4. Do not start m2 code that depends on the
 transport until m1's answers are in `knowledge/`.
