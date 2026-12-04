@@ -16,6 +16,12 @@ path = "src/main.rs"
 name = "xmbuds"
 path = "src/bin/xmbuds.rs"
 
+[[bin]]
+name = "xmbuds-probe"
+path = "src/bin/probe.rs"
+
 [dependencies]
+bluer = { version = "0.17", features = ["rfcomm", "l2cap"] }
+tokio = { version = "1", features = ["rt", "macros", "io-util", "time"] }
 xmbuds-core = { path = "../core" }
 xmbuds-proto = { path = "../proto" }
