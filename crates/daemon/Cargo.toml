@@ -8,6 +8,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[lib]
+name = "xmbuds_daemon"
+path = "src/lib.rs"
+
 [[bin]]
 name = "xmbudsd"
 path = "src/main.rs"
@@ -21,7 +25,19 @@ name = "xmbuds-probe"
 path = "src/bin/probe.rs"
 
 [dependencies]
-bluer = { version = "0.17", features = ["rfcomm", "l2cap"] }
-tokio = { version = "1", features = ["rt", "macros", "io-util", "time"] }
+bluer = { version = "0.17", features = ["rfcomm", "l2cap", "bluetoothd"] }
+tokio = { version = "1", features = ["rt", "macros", "io-util", "time", "signal", "sync"] }
+serde_json = "1"
 xmbuds-core = { path = "../core" }
 xmbuds-proto = { path = "../proto" }
+xmbuds-fake = { path = "../fake", optional = true }
+
+[features]
+# The simulated buds and `xmbudsd --fake`. Off by default so a release build
+# cannot link the device simulator (and proto `device-sim`). The tests turn it
+# on through the self dev-dependency below.
+fake = ["dep:xmbuds-fake"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros", "io-util", "time", "signal", "sync", "test-util"] }
+xmbuds-daemon = { path = ".", features = ["fake"] }

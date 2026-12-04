@@ -10,3 +10,7 @@ workspace = true
 
 [dependencies]
 xmbuds-proto = { path = "../proto" }
+serde_json = "1"
+
+[dev-dependencies]
+xmbuds-fake = { path = "../fake" }
