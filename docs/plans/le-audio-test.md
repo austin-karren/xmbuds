@@ -249,8 +249,8 @@ config. Record the exact error text and `journalctl -u bluetooth` for that
 minute. Then:
 
 1. Make sure the buds are in pairing mode (the buds' own reset gesture is in
-   the Sony manual; it is the owner's call to use it, since it wipes every
-   pairing on the buds, including the phone).
+   the Sony manual; it is the owner's call to use it, since a reset may wipe every
+   pairing on the buds, including the phone; check the manual first).
 2. Undo B step 1 on the phone side: switch the buds back to the Classic
    connection in Sony's app if it still reaches them, then try the pair
    commands above once more.
