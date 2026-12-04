@@ -113,9 +113,11 @@ transport until m1's answers are in `knowledge/`.
    buds read it and offer three modes. Only an m3 write with read-back, on the
    owner's go, answers it (`knowledge/xm6-mdr-reads.md`).
 6. Does holding the MDR RFCOMM channel block Sony's Android app? What sharing
-   policy works? **Partial:** on the same host, a second RFCOMM client gets
-   `EBUSY` while the first holds channel 9. Android coexistence is not
-   tested yet; until it is, open, read, close (`knowledge/xm6-mdr-reads.md`).
+   policy works? **Settled by owner ruling (2026-12-04):** the buds take one
+   control client at a time; whichever connects second may lose, and the
+   README says to keep one open. The daemon holds the link and never fights
+   for it. Android coexistence was not tested (see ADR-0005,
+   `docs/adr/0005-control-link-policy.md`).
 
 ## References (read, port with attribution, never vendor blindly)
 
