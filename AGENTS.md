@@ -1,7 +1,7 @@
 # Working agreements
 
 Read `docs/PLAN.md` first. Decisions are in `docs/adr/`; facts observed on a
-running machine are in `knowledge/`; tasks are in `docs/tasks/`.
+running machine are in `knowledge/`; tasks are GitHub issues (see `docs/tasks/README.md`).
 
 ## The reference is Pods
 

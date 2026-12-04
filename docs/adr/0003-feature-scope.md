@@ -15,11 +15,15 @@ The panel offers four things:
 1. **Battery**: left, right and case.
 2. **Listening modes**, as the XM6 offers them, not Pods' list. The capability
    list comes from the device; a mode the buds do not report is not shown.
+   Ambient level and focus on voice are settings of the Ambient mode (like the
+   Adaptive slider in Pods), in scope for m3 with read-back, and shown only
+   when the device reports them.
 3. **Speak-to-Chat**.
 4. **Connection mode**, with the rule below.
 
 Anything else in Sony's app (equalizer, 360 Reality Audio, button remapping,
-and so on) is out of scope until an ADR adds it.
+and so on) is out of scope until an ADR adds it. The multipoint device switcher
+is out of scope because the mobile app handles it.
 
 ### Connection mode: prompt, never switch
 
@@ -41,6 +45,5 @@ question 5). If they do not, the prompt is instructions only.
 - m2 reads battery, listening mode, Speak-to-Chat and connection mode. m3
   writes listening mode, Speak-to-Chat and, if allowed, connection mode, each
   with read-back.
-- The multipoint device switch and codec display in the earlier plan: the
-  codec display stays as part of the connection mode readout; the device
-  switcher is dropped from m3 until an ADR adds it.
+- The codec display is part of the connection mode readout.
+- There is no multipoint device switcher in any milestone.

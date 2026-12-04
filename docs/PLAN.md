@@ -87,8 +87,9 @@ GitHub issues are the task source; each milestone is a GitHub milestone
 - **m2 readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
   `status.json`, Omarchy panel, all read-only.
 - **m3 controls**: writes with read-back, per ADR-0003: listening modes (as the
-  XM6 offers them), Speak-to-Chat, connection mode (if the device allows it;
-  otherwise a prompt only). Codec display. No multipoint switcher.
+  XM6 offers them) with the Ambient mode's ambient level and focus on voice
+  (only when the device reports them), Speak-to-Chat, connection mode (if the device allows it;
+  otherwise a prompt only). Codec display. No multipoint switcher (the mobile app handles it).
 - **m4 dictation**: only if LE Audio fails or is not adopted. HFP switching
   around dictation, replacing the forked WirePlumber script in
   `~/shokupan` (shokupan ADR-0045).
