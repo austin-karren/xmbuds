@@ -13,11 +13,12 @@ AirPods'.
 The panel offers four things:
 
 1. **Battery**: left, right and case.
-2. **Listening modes**, as the XM6 offers them, not Pods' list. The capability
-   list comes from the device; a mode the buds do not report is not shown.
-   Ambient level and focus on voice are settings of the Ambient mode (like the
-   Adaptive slider in Pods), in scope for m3 with read-back, and shown only
-   when the device reports them.
+2. **Listening modes**, exactly three: Noise Canceling, Ambient Sound and Off
+   (not Pods' list). Ambient Sound has two controls only: Auto, or a level
+   slider from 1 to 20 (like the Adaptive slider in Pods). Both are in scope
+   for m3 with read-back, and shown only when the device reports them. Focus on
+   voice (voice passthrough) and the other Ambient sub-options stay in Sony's
+   app and are out of scope.
 3. **Speak-to-Chat**.
 4. **Connection mode**, with the rule below.
 

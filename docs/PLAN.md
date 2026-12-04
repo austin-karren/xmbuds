@@ -86,8 +86,8 @@ GitHub issues are the task source; each milestone is a GitHub milestone
   test (user-run, touches pairing) and the MDR read-only probe.
 - **m2 readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
   `status.json`, Omarchy panel, all read-only.
-- **m3 controls**: writes with read-back, per ADR-0003: listening modes (as the
-  XM6 offers them) with the Ambient mode's ambient level and focus on voice
+- **m3 controls**: writes with read-back, per ADR-0003: listening modes (Noise
+  Canceling, Ambient Sound, Off) with Ambient Sound's Auto or level 1 to 20
   (only when the device reports them), Speak-to-Chat, connection mode (if the device allows it;
   otherwise a prompt only). Codec display. No multipoint switcher (the mobile app handles it).
 - **m4 dictation**: only if LE Audio fails or is not adopted. HFP switching
