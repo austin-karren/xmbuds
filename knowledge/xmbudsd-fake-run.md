@@ -3,11 +3,11 @@ type: observation
 title: xmbudsd and xmbuds against the fake XM6 (no Bluetooth)
 description: What the m2 daemon wrote to status.json for each fake scenario, and how the file behaves at start and stop
 verified:
-  - by: ./target/debug/xmbudsd --fake <scenario> and ./target/debug/xmbuds status/watch, XDG_STATE_HOME=/tmp
+  - by: cargo build -p xmbuds-daemon --features fake, then ./target/debug/xmbudsd --fake <scenario> and ./target/debug/xmbuds status/watch, XDG_STATE_HOME=/tmp
     at: 2026-12-04
 ---
 
-No real buds were contacted. The fake answers from `knowledge/xm6-mdr-reads.log`.
+No real buds were contacted. `--fake` exists only in a build with `--features fake`; a default or release build rejects it and cannot link the simulator. The fake answers from `knowledge/xm6-mdr-reads.log`.
 
 | `--fake` | `connected` | `connection.codec` | `in_use_by_other` |
 |---|---|---|---|

@@ -1,5 +1,8 @@
 //! `xmbuds`: command-line client. `status` and `watch` read the daemon's
 //! `status.json`; they never touch the buds. (`set` arrives with m3.)
+//!
+//! Behaviour after `pods status` / `pods watch` in superultrainc/pods @
+//! `661ebdd` (`crates/cli`, MIT); the code is ours.
 
 use std::process::ExitCode;
 use std::time::Duration;

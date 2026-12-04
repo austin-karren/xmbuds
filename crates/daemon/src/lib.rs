@@ -6,6 +6,7 @@
 //! GET list in `xmbuds_proto::READS` and ACKs, nothing else.
 
 pub mod cli;
+#[cfg(feature = "fake")]
 pub mod fake_transport;
 pub mod rfcomm;
 pub mod session;

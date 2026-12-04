@@ -1,4 +1,8 @@
 //! The status object published to `status.json` (`docs/status-json.md`).
+//!
+//! Shape after `crates/core/src/status.rs` in superultrainc/pods @ `661ebdd`
+//! (MIT): one value renders to one line of sorted-key JSON, `schema_version`
+//! first-class. The fields are ours.
 
 use serde_json::{Value, json};
 

@@ -1,5 +1,5 @@
 //! The byte pipe to the buds. RFCOMM for real (`rfcomm`), a fake in tests and
-//! for `xmbudsd --fake` (`fake_transport`).
+//! for `xmbudsd --fake` (`fake_transport`, feature `fake`).
 
 use std::future::Future;
 use std::io;

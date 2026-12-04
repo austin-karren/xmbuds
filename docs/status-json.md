@@ -18,9 +18,12 @@ superultrainc/pods @ `661ebdd`): one object, replaced whole, removed at stop.
 - It writes an initial snapshot at start. A new state equal to the last one
   triggers no write (Pods' rule), so a file's mtime is not a heartbeat.
 - It **removes the file on exit** (SIGTERM, SIGINT, normal stop). An absent file
-  means the daemon is not running. A crash can leave a stale file; a frontend
-  that needs to be sure checks that the daemon is up (`systemctl --user
-  is-active xmbudsd`), as Pods' panel does.
+  means the daemon is not running. A crash (SIGKILL, power loss) leaves a stale
+  file that still says `connected: true`. The file carries no pid or
+  timestamp, so a frontend **must treat it as unknown** unless the daemon is
+  up (`systemctl --user is-active xmbudsd`), as Pods' panel does. The unit's
+  `Restart=on-failure` starts a new daemon, which replaces the stale file at
+  once.
 - The file is created late. A frontend started before the daemon watches the
   directory and picks the file up when it appears.
 - Created with mode `0600` in a `0700` directory.

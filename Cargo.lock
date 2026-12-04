@@ -729,6 +729,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "xmbuds-core",
+ "xmbuds-daemon",
  "xmbuds-fake",
  "xmbuds-proto",
 ]
