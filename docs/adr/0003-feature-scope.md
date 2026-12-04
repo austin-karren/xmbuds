@@ -37,12 +37,13 @@ use, and when the buds are on Classic and LE Audio is available it **suggests on
 that the user switch, with a control to do it (ADR-0006).
 
 The app never switches the mode on its own. An automatic switch re-pairs or
-drops the link and causes edge cases on the owner's primary call device. A
-prompt tells the user what will happen and how to do it (a button that asks
-first, or instructions for Sony's app); the user acts.
+drops the link and causes edge cases on the owner's primary call device. The
+control tells the user what will happen (the buds may drop and reconnect) and
+asks first; the user presses it (ADR-0006), or follows instructions for Sony's
+app if the buds refuse the write.
 
 Whether the buds accept a connection-mode write over MDR is open (`docs/PLAN.md`
-question 5). If they do not, the prompt is instructions only.
+question 5). If they do not, the control is instructions only.
 
 ## Consequences
 
