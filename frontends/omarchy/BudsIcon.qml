@@ -2,10 +2,11 @@ import QtQuick
 import QtQuick.Window
 
 // The WF-1000XM6 pair, drawn for this project from the bud's silhouette: a rounded capsule body
-// with the eartip low on the inner side and two microphone meshes, as a two-tone illustration
-// (body in `color`, shading and details in `detail`). Style follows Pods'
-// AirPodsIcon.qml (superultrainc/pods @ 661ebdd, MIT): one filled silhouette, cutouts for the
-// mesh, a simplified outline when the mesh would fall under a pixel. The outline itself is ours;
+// with the eartip low on the inner side and two microphone meshes. Two tones: the body in `color`,
+// the eartip and mic meshes in `detail`. With `mono` (the bar button) it is one tone: the tip joins
+// the body in `color` and the meshes are dropped, so it reads at about 12 px on any bar.
+// Follows Pods' AirPodsIcon.qml (superultrainc/pods @ 661ebdd, MIT) in how it is fitted and
+// rasterised, and in dropping the fine detail below a pixel threshold. The outline itself is ours;
 // no Apple artwork and no Sony photo is traced.
 Item {
   id: root
@@ -13,6 +14,8 @@ Item {
   property color color: "white"
   // Muted tone for the grilles and eartip; opaque. Callers mix it from the theme (foreground toward background).
   property color detail: Qt.rgba(color.r * 0.35, color.g * 0.35, color.b * 0.35, 1)
+  // One tone, no meshes: for the bar.
+  property bool mono: false
   // Width over height. The pair is wider than tall, so the header gives it room; 1 fits a square slot.
   property real aspect: 1.7
   width: iconSize * aspect
@@ -31,16 +34,16 @@ Item {
   readonly property int pixelsW: Math.max(1, Math.round(iconSize * aspect * devicePixelRatio))
   // Below this physical height the mic rings fall under a pixel and read as noise.
   readonly property int detailThresholdPixels: 28
-  readonly property bool simplified: pixelsH < detailThresholdPixels
+  readonly property bool simplified: mono || pixelsH < detailThresholdPixels
 
   // Qt formats translucent colours as #AARRGGBB, which SVG rejects, so colours go in opaque and alpha rides on the Image.
   function hex(c) { return Qt.rgba(c.r, c.g, c.b, 1).toString() }
 
   function bud() {
     const c = hex(color), d = hex(detail)
-    let s = '<rect x="22" y="25" width="12" height="12" rx="6" transform="rotate(-20 28 31)" fill="' + d + '"/>'
+    let s = '<rect x="22" y="25" width="12" height="12" rx="6" transform="rotate(-20 28 31)" fill="' + (mono ? c : d) + '"/>'
       + '<rect x="5" y="2" width="22" height="34" rx="11" fill="' + c + '"/>'
-      + '<circle cx="16" cy="8.6" r="2.5" fill="' + d + '"/>'
+    if (!mono) s += '<circle cx="16" cy="8.6" r="2.5" fill="' + d + '"/>'
       + '<circle cx="16" cy="29.6" r="2.5" fill="' + d + '"/>'
     if (!simplified) {
       s += '<circle cx="16" cy="8.6" r="3.7" fill="none" stroke="' + d + '" stroke-width="0.7"/>'
