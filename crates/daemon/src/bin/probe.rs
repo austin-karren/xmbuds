@@ -2,7 +2,8 @@
 //!
 //! Opens the MDR RFCOMM channel (found by an SDP lookup of the MDR v2 service
 //! UUID) and sends only the GET requests in `xmbuds_proto::READS`. Every frame
-//! sent and received is printed in hex. Nothing here can build a SET command.
+//! sent and received is printed in hex. The frames come from `ReadRequest::frame` and `ack_for` only; the proto crate's
+//! packer is private and a test checks `READS` against a GET-opcode allow-list.
 //!
 //! Service UUID and request order are from `libmdr` (mos9527/SonyHeadphonesClient
 //! @ `40f6d29`, MIT): `libmdr/include/mdr-c/Base.h` (`MDR_SERVICE_UUID_V2`) and
@@ -22,7 +23,7 @@ use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     time::{Instant, timeout},
 };
-use xmbuds_proto::{DataType, FrameReader, READS, ack_for, describe, pack};
+use xmbuds_proto::{DataType, FrameReader, READS, ack_for, describe};
 
 /// `MDR_SERVICE_UUID_V2`, big-endian bytes.
 const MDR_V2_UUID: [u8; 16] = [
@@ -81,13 +82,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut reader = FrameReader::new();
     let mut seq = 0u8;
     for r in READS {
-        let tx = pack(r.table.data_type(), seq, &r.payload);
+        let tx = r.frame(seq);
         println!("TX {:<40} {}", r.name, hex(&tx));
         stream.write_all(&tx).await?;
         // The reply to a GET is the same group with opcode + 1; anything
         // else is unsolicited (the buds push state on connect) and is logged
         // as such. Wait up to 1.5 s for both the ACK and the reply.
-        let want = r.payload[0] + 1;
+        let want = r.opcode() + 1;
         let deadline = Instant::now() + Duration::from_millis(1500);
         let mut got_ack = false;
         let mut got_reply = false;

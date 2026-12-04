@@ -9,16 +9,21 @@ verified:
 
 # Setup
 
-- Host: Intel AX210, BlueZ 5.87, PipeWire 1.6.9. Buds `58:18:62:63:C5:D0`
+Raw log: `knowledge/xm6-mdr-reads.log` (run 5 and the two-client check; MACs and
+other devices' names redacted). Every row in the Reads table is a line there.
+
+- Host: Intel AX210, BlueZ 5.87, PipeWire 1.6.9. Buds `58:18:62:xx:xx:xx`
   connected on Classic, card profile `headset-head-unit`, BlueZ battery 84%.
-- Only reads were sent. `xmbuds-proto` defines GET opcodes only, and a test
-  (`no_set_opcode_in_reads`) fails on anything outside the GET allow-list.
+- Only reads were sent. The probe sends only the entries in
+  `xmbuds_proto::READS`, and a test (`no_set_opcode_in_reads`) fails if any
+  of them uses an opcode outside an allow-list of GET opcodes. The generic
+  frame packer is crate-private.
 - No root needed: the SDP lookup (L2CAP PSM 1) and the RFCOMM connect both ran
   as the user.
 - Commands, in order, all from the worktree:
   `cargo build -p xmbuds-daemon --bin xmbuds-probe`, then
-  `./target/debug/xmbuds-probe 58:18:62:63:C5:D0` (runs 1 to 5), and
-  `./target/debug/xmbuds-probe 58:18:62:63:C5:D0 --hold 30` with a second
+  `./target/debug/xmbuds-probe 58:18:62:xx:xx:xx` (runs 1 to 5), and
+  `./target/debug/xmbuds-probe 58:18:62:xx:xx:xx --hold 30` with a second
   plain run 5 s later (the two-client check).
 - Note: at about 12:41 the owner switched the buds to LE Audio from his
   phone while testing, and they dropped. A `--hold` run started then is
@@ -29,7 +34,7 @@ verified:
 
 - The vendor UUID `956c7b26-d49a-4ba8-b03f-b17d393cb6e2` that BlueZ lists is
   libmdr's `MDR_SERVICE_UUID_V2`. SDP maps it to **RFCOMM channel 9**
-  (`... 35 05 19 00 03 08 09 ...`).
+  (descriptor bytes `19 00 03 08 09`).
 - Framing, checksum, escaping and the ACK sequence rule are as in libmdr. Every
   request got an ACK, including those with no data reply.
 - On connect, before any request, the buds push two frames: a table-2

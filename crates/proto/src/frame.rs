@@ -94,13 +94,14 @@ fn unescape(data: &[u8]) -> Result<Vec<u8>, FrameError> {
     Ok(out)
 }
 
-/// Pack one frame: `>` escape(type, seq, len32be, payload, checksum) `<`.
+/// Pack one frame (crate-private: callers outside this crate can only build
+/// frames through [`crate::ReadRequest::frame`] and [`ack_for`]): `>` escape(type, seq, len32be, payload, checksum) `<`.
 ///
 /// # Panics
 /// Never in practice: a payload over `u32::MAX` bytes is not a thing the
 /// device accepts (libmdr caps a packet at 2048).
 #[must_use]
-pub fn pack(data_type: DataType, seq: u8, payload: &[u8]) -> Vec<u8> {
+pub(crate) fn pack(data_type: DataType, seq: u8, payload: &[u8]) -> Vec<u8> {
     let len = u32::try_from(payload.len()).expect("payload fits in u32");
     let mut raw = Vec::with_capacity(payload.len() + 7);
     raw.push(data_type.byte());

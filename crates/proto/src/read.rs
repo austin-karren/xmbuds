@@ -7,9 +7,10 @@
 //! (`Command`, `*InquiredType`, `*Ret*` structs) and the request order in
 //! `libmdr/src/HeadphonesV2.cpp` (`RequestInitV2`, `RequestSyncV2`).
 //!
-//! Every request here is a GET. A SET opcode is not defined in this crate.
+//! Every entry in [`READS`] is a GET; a test checks its opcodes against an
+//! allow-list of GET opcodes. No SET opcode is defined in this crate.
 
-use crate::frame::DataType;
+use crate::frame::{DataType, pack};
 
 /// MDR table: 1 is `DATA_MDR`, 2 is `DATA_MDR_NO2`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,7 +34,21 @@ impl Table {
 pub struct ReadRequest {
     pub name: &'static str,
     pub table: Table,
-    pub payload: [u8; 2],
+    payload: [u8; 2],
+}
+
+impl ReadRequest {
+    /// The request opcode (the first payload byte).
+    #[must_use]
+    pub fn opcode(&self) -> u8 {
+        self.payload[0]
+    }
+
+    /// The wire frame for this request with sequence number `seq` (0 or 1).
+    #[must_use]
+    pub fn frame(&self, seq: u8) -> Vec<u8> {
+        pack(self.table.data_type(), seq, &self.payload)
+    }
 }
 
 const fn req(name: &'static str, table: Table, op: u8, arg: u8) -> ReadRequest {
@@ -319,6 +334,16 @@ mod tests {
                 r.payload[0]
             );
         }
+    }
+
+    #[test]
+    fn frame_matches_known_vector() {
+        assert_eq!(
+            READS[0].frame(0),
+            [
+                0x3E, 0x0C, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x0E, 0x3C
+            ]
+        );
     }
 
     #[test]
