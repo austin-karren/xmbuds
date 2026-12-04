@@ -3,27 +3,27 @@
 version = 4
 
 [[package]]
-name = "buds-core"
+name = "xmbuds-core"
 version = "0.0.0"
 dependencies = [
- "buds-proto",
+ "xmbuds-proto",
 ]
 
 [[package]]
-name = "buds-daemon"
+name = "xmbuds-daemon"
 version = "0.0.0"
 dependencies = [
- "buds-core",
- "buds-proto",
+ "xmbuds-core",
+ "xmbuds-proto",
 ]
 
 [[package]]
-name = "buds-fake"
+name = "xmbuds-fake"
 version = "0.0.0"
 dependencies = [
- "buds-proto",
+ "xmbuds-proto",
 ]
 
 [[package]]
-name = "buds-proto"
+name = "xmbuds-proto"
 version = "0.0.0"

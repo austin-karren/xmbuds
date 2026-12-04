@@ -39,4 +39,4 @@ file and commit, and `NOTICE.md` lists every source.
 ## Checks
 
 `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`,
-`cargo test`. Tests run against `buds-fake`, never real hardware.
+`cargo test`. Tests run against `xmbuds-fake`, never real hardware.

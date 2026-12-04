@@ -1,5 +1,5 @@
 [package]
-name = "buds-core"
+name = "xmbuds-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,4 +9,4 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-buds-proto = { path = "../proto" }
+xmbuds-proto = { path = "../proto" }

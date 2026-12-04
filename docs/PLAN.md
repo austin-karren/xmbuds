@@ -1,7 +1,7 @@
 # Plan
 
-The working name is `buds`; rename it before the first remote push if a better
-one comes up.
+The product is **XMBuds** (after Sony's WF-1000XM naming); the crates, commands
+and directory are lowercase `xmbuds`.
 
 ## Goal
 
@@ -30,10 +30,10 @@ The owner's three pain points, which every milestone should move:
 |---|---|
 | `crates/proto`: AirPods wire format, no I/O | `crates/proto`: Sony MDR v2 wire format, no I/O |
 | `crates/core`: state and policy as pure machines | `crates/core`: same |
-| `crates/daemon`: `podsd` + `pods` CLI | `crates/daemon`: `budsd` + `buds` CLI |
+| `crates/daemon`: `podsd` + `pods` CLI | `crates/daemon`: `xmbudsd` + `xmbuds` CLI |
 | `crates/fake`: simulated AirPods | `crates/fake`: simulated XM6 |
 | `crates/mic`, `aac`, `opus`: Apple's mic uplink | none: the mic is BlueZ/PipeWire's (LE Audio BAP, or HFP on Classic) |
-| `status.json`, D-Bus `com.superwhisper.Pods1`, socket protocol | `$XDG_STATE_HOME/buds/status.json`, a D-Bus API, a socket |
+| `status.json`, D-Bus `com.superwhisper.Pods1`, socket protocol | `$XDG_STATE_HOME/xmbuds/status.json`, a D-Bus API, a socket |
 | Omarchy panel, GNOME extension, Plasma widget, SNI tray | same four, under `frontends/` |
 | Install script, Omarchy package, hardened user unit | same |
 
@@ -70,7 +70,7 @@ Each milestone is a directory in `docs/tasks/` (markdown task source).
 - **m0-groundwork**: this stub. Done when the pack exists and a fleet can start.
 - **m1-spike**: answer the open questions before any real code. The LE Audio
   test (user-run, touches pairing) and the MDR read-only probe.
-- **m2-readonly**: `proto`, `core`, `fake`, `budsd`, `buds status|watch`,
+- **m2-readonly**: `proto`, `core`, `fake`, `xmbudsd`, `xmbuds status|watch`,
   `status.json`, Omarchy panel, all read-only.
 - **m3-controls**: writes with read-back: noise control, ambient level, focus
   on voice, Speak-to-Chat, connection mode (if the device allows it),

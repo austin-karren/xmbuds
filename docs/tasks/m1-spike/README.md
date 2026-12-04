@@ -23,7 +23,7 @@ Owner's go not needed for reads; still log every command run.
 Needs a written plan with the way back, approved first. Do not start without
 it.
 
-- Preconditions: note the current codec and mode from `buds` read-only output,
+- Preconditions: note the current codec and mode from `xmbuds` read-only output,
   note the current `connection_mode`, export the buds' pairing list, and
   record the current BlueZ and WirePlumber state.
 - Steps are in `docs/tasks/m1-spike/le-audio-plan.md` (to be written, with the

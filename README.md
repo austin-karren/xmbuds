@@ -1,4 +1,4 @@
-# buds
+# XMBuds
 
 Sony WF-1000XM6 (and other Sony Sound Connect earbuds) on Linux: battery,
 noise control, Speak-to-Chat, connection mode with the real codec, and
