@@ -68,6 +68,9 @@ Save all of this before anything changes. It is also the target of the undo.
 
 ```sh
 D=58:18:62:xx:xx:xx   # the buds MAC, filled in by the owner
+# The read-only probe, built from this repo (no root, reads only):
+#   cargo build -p xmbuds-daemon --bin xmbuds-probe   (run in the repo checkout)
+PROBE="/ABSOLUTE/PATH/TO/REPO/target/debug/xmbuds-probe"   # the owner sets this before running
 mkdir -p ~/le-audio-test && cd ~/le-audio-test
 bluetoothctl info $D                          > 0-bluetoothctl-info.txt
 bluetoothctl devices Paired                   > 0-paired.txt
@@ -79,7 +82,7 @@ cp -a /etc/bluetooth/main.conf                  0-main.conf.orig
 cp -a ~/.config/wireplumber/wireplumber.conf.d/zz-shokupan-bluetooth-headset.conf 0-zz-shokupan.conf.orig
 systemctl status bluetooth --no-pager         > 0-bluetooth-status.txt
 journalctl -u bluetooth -n 200 --no-pager     > 0-bluetooth-journal.txt
-~/workspaces/xmbuds.2-mdr-read-probe/target/debug/xmbuds-probe $D > 0-mdr-reads.log
+"$PROBE" $D > 0-mdr-reads.log
 ```
 
 Record by hand: the active card profile and codec (A2DP AAC, or HFP mSBC),
@@ -165,7 +168,7 @@ only these reads:
 bluetoothctl info $D | grep -E 'Connected|Paired|UUID'
 pactl list cards | grep -A60 xx_xx_xx | grep -E 'Active Profile|Profiles:|bap|codec'
 journalctl -u bluetooth -n 80 --no-pager
-~/workspaces/xmbuds.2-mdr-read-probe/target/debug/xmbuds-probe $D > 3-mdr-reads.log   # question 2
+"$PROBE" $D > 3-mdr-reads.log   # question 2
 ```
 
 Three outcomes, each recorded:
@@ -213,7 +216,7 @@ BAP/LC3 codec in the active profile. Record the codec the card reports.
 ## Step 5. Question 2: does MDR work in LE Audio mode? (READ)
 
 ```sh
-~/workspaces/xmbuds.2-mdr-read-probe/target/debug/xmbuds-probe $D > 5-mdr-reads.log
+"$PROBE" $D > 5-mdr-reads.log
 diff <(grep -E 'reply' 0-mdr-reads.log) <(grep -E 'reply' 5-mdr-reads.log)
 journalctl -u bluetooth --since '-2 min' --no-pager | grep -iE 'rfcomm|sdp|956c7b26'
 ```
@@ -268,7 +271,7 @@ and report, owner decides).
 On this machine (READ):
 
 ```sh
-~/workspaces/xmbuds.2-mdr-read-probe/target/debug/xmbuds-probe $D | grep pairing_list
+"$PROBE" $D | grep pairing_list
 ```
 
 The paired-device list shows which hosts are connected (the status byte).
