@@ -47,7 +47,17 @@ time) and differ in that we need one root-owned edit after install.
 
 Owner rule (2026-12-04): **the final app works without sudo and without a
 terminal.** The user never types a password into a CLI, and the design does
-not assume one.
+not assume one. In the owner's words:
+
+> If the app needs a prompt when launched to change something that is fine but
+> I don't want to touch a tui or sudo prompt ever when using this app. I know
+> apps can modify system things if setup properly so figure it out.
+
+**The rule:** an in-app (GUI) prompt or confirmation, including at launch, is
+fine. A terminal, a TUI, `sudo`, or a password typed into a CLI is never
+acceptable. The design below meets it with an `allow_active=yes` polkit action
+and the in-app card as consent. A graphical polkit authentication dialog is
+acceptable only as a fallback, never a terminal.
 
 ## Decision
 
@@ -189,8 +199,11 @@ stops `pkexec` from working inside it. So the daemon only reports state; the
 privileged step runs from the frontend's own process (`xmbuds setup apply|undo`,
 spawned by the panel button, which calls `pkexec` on the helper; the user never
 types it). Because the action is `allow_active=yes`, no authentication agent or
-password is needed. If polkit refuses (not the active session), the state is
-`Failed` with that reason and no CLI instructions.
+password is needed. If a distribution or admin override makes polkit ask
+for authentication anyway, the desktop's graphical polkit dialog is the
+fallback; the app never falls back to a terminal. If polkit refuses (not the
+active session, or no graphical agent), the state is `Failed` with that reason
+and no CLI instructions.
 
 The WirePlumber `lc3` whitelist on this machine is **not** the app's to change
 (AGENTS.md). When PipeWire's active codec list excludes `lc3`, the check
