@@ -27,7 +27,7 @@ ShellRoot {
       function onStatusChanged() { console.log("watch", JSON.stringify({ reachable: svc.daemonReachable, connected: svc.status.connected, mode: svc.status.listeningMode, inUse: svc.status.inUseByOther })) }
       function onDaemonReachableChanged() { console.log("watch", JSON.stringify({ reachable: svc.daemonReachable })) }
     }
-    Timer { interval: 2500; running: true; onTriggered: console.log("content-height", Math.ceil(body.implicitHeight + Style.spacing.popupPadding * 2 + Style.spacing.lg)) }
+    Timer { interval: 2500; running: true; onTriggered: { console.log("settled", JSON.stringify({ reachable: svc.daemonReachable, connected: svc.status.connected })); console.log("content-height", Math.ceil(body.implicitHeight + Style.spacing.popupPadding * 2 + Style.spacing.lg)) } }
 
     PanelBody {
       id: body

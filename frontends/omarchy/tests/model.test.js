@@ -53,6 +53,12 @@ test("not connected shows no controls", () => {
   assert.equal(M.caption(true, s), "Not connected"); assert.equal(M.caption(false, s), "Daemon not running")
 })
 
+test("a stale connected file with the daemon down is captioned as not running", () => {
+  const s = M.parseStatus(fx("nc"))
+  assert.equal(s.connected, true)
+  assert.equal(M.caption(false, s), "Daemon not running"); assert.equal(M.barTooltip(false, s), "Daemon not running")
+})
+
 test("capability-gated: an unlisted control is not offered", () => {
   const doc = JSON.parse(fx("nc")); doc.capabilities.listening_mode = false; doc.capabilities.battery_case = false
   const s = M.parseStatus(JSON.stringify(doc))

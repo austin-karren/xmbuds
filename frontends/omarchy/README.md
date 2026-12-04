@@ -20,6 +20,11 @@ earbuds or Bluetooth, runs no `xmbuds` command, and no row takes a click. Contro
    **Switch to LE Audio** hint explains how to switch in Sony's app. It is text. Nothing switches
    (ADR-0003).
 
+The file is trusted only while `systemctl --user is-active xmbudsd` succeeds (docs/status-json.md: a
+crash leaves a stale file that still says connected). Otherwise the panel shows "Daemon not running" and
+no controls. The check runs at start and on each file change, never on a timer. The preview fakes it with
+`XMBUDS_PREVIEW_DAEMON=inactive`; `fixtures/nc.json` is the stale file.
+
 A section shows only when `capabilities` lists it, and the controls hide while `connected` is `false`.
 With `in_use_by_other` set (ADR-0005) the header says so and a line explains it.
 

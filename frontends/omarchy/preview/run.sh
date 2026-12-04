@@ -3,6 +3,7 @@
 #   preview/run.sh fixtures/nc.json [out.png]
 # Reads only the fixture and the theme under ~/.local/state/omarchy. Installs nothing, opens no
 # Bluetooth, and does not touch the live bar. Needs Quickshell and, for a screenshot, grim and jq.
+# The daemon check is faked: XMBUDS_PREVIEW_DAEMON=active (default) or inactive (a stale file).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 fixture=$(realpath "$1"); out=${2:-}
@@ -15,7 +16,7 @@ cp -r "${OMARCHY_PATH:-/usr/share/omarchy}/shell/Commons" "${OMARCHY_PATH:-/usr/
 cp "$here"/*.qml "$here"/*.js "$run/cfg/"
 cp "$here/preview/shell.qml" "$run/cfg/shell.qml"
 sed -i 's#import "../"##' "$run/cfg/shell.qml"
-XDG_STATE_HOME="$run/state" qs --no-color -p "$run/cfg" >"$run/log" 2>&1 &
+XMBUDS_PREVIEW_DAEMON="${XMBUDS_PREVIEW_DAEMON:-active}" XDG_STATE_HOME="$run/state" qs --no-color -p "$run/cfg" >"$run/log" 2>&1 &
 pid=$!
 if [[ -z $out ]]; then wait "$pid"; exit; fi
 for _ in $(seq 40); do
