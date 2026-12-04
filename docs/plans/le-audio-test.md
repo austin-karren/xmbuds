@@ -136,6 +136,20 @@ Do (owner, editing by hand):
    by themselves, or `bluetoothctl connect $D`).
 4. `systemctl --user restart wireplumber`.
 
+After, the config files. Show the exact lines changed, and nothing else may differ from step 0:
+
+```sh
+diff -u 0-main.conf.orig /etc/bluetooth/main.conf
+diff -u 0-zz-shokupan.conf.orig ~/.config/wireplumber/wireplumber.conf.d/zz-shokupan-bluetooth-headset.conf
+```
+
+Expected: the first diff has exactly two added lines, `Experimental = true`
+and `KernelExperimental = 6fbaf188-05e0-496a-9885-d6ddfdb4e03e` (an
+uncommenting of the existing `#Experimental = false` and `#KernelExperimental
+= false` lines counts, shown as one removed and one added each). The second
+has exactly one changed line, the `bluez5.codecs` array with `lc3` added. Paste both
+diffs into the log. Any other difference is a failed step: run Undo A.
+
 After (must all hold, or run Undo A):
 
 ```sh
@@ -185,14 +199,69 @@ Three outcomes, each recorded:
 
 ### Step 3b. OWNER, only if the pairing was dropped: re-pair
 
+This is the riskiest step in the plan: `bluetoothctl remove` deletes this
+machine's pairing key, and it cannot be restored from a file. The only way
+back to the Classic pairing is a fresh pair, which needs the buds in pairing
+mode and the owner at the buds. Do not start without that.
+
+Before (READ), and save it:
+
 ```sh
-bluetoothctl remove $D          # only if a stale entry is left
-bluetoothctl scan on            # buds in pairing mode
+bluetoothctl devices Paired | tee 3b-paired-before.txt        # is $D listed?
+bluetoothctl info $D | tee 3b-info-before.txt                 # Paired, Bonded, Trusted, Connected, UUIDs
+cmp <(grep -E 'Paired|Bonded|Trusted' 3b-info-before.txt) <(grep -E 'Paired|Bonded|Trusted' 0-bluetoothctl-info.txt) \
+  || echo "state differs from step 0: read both files before going on"
+journalctl -u bluetooth --since '-5 min' --no-pager | grep -iE 'auth|pair|key|bond' | tail -20
+```
+
+Decide from the read:
+
+- `$D` is listed and `Paired: yes`: do not remove it. Try
+  `bluetoothctl connect $D` once and read it back. The pairing is intact and
+  step 3b does not apply. Go back to step 3's outcomes.
+- `$D` is listed with `Paired: no`, or the log shows an authentication
+  failure or a rejected key: the stale entry is the problem. Go on.
+- `$D` is not listed: skip `remove` and go to the pair commands.
+
+Do (owner; the buds in pairing mode, case open, button held per the Sony
+manual):
+
+```sh
+bluetoothctl remove $D          # only for the stale entry case above
+bluetoothctl scan on            # wait until $D appears, then: scan off
 bluetoothctl pair $D && bluetoothctl trust $D && bluetoothctl connect $D
 ```
 
-Check: `bluetoothctl info $D` shows `Paired: yes`, `Connected: yes`, and the
-card appears in `pactl list cards`.
+After (READ):
+
+```sh
+bluetoothctl info $D | grep -E 'Paired|Bonded|Trusted|Connected'
+pactl list cards | grep -c xx_xx_xx
+```
+
+Done only when `Paired: yes`, `Trusted: yes`, `Connected: yes`, and the card
+is listed.
+
+**Stop condition.** If `pair` fails after `remove` (a timeout, `AuthenticationFailed`,
+`org.bluez.Error.*`, or the buds not showing up in the scan), stop. Do not
+retry more than twice, do not remove any other device, and do not change
+config. Record the exact error text and `journalctl -u bluetooth` for that
+minute. Then:
+
+1. Make sure the buds are in pairing mode (the buds' own reset gesture is in
+   the Sony manual; it is the owner's call to use it, since it wipes every
+   pairing on the buds, including the phone).
+2. Undo B step 1 on the phone side: switch the buds back to the Classic
+   connection in Sony's app if it still reaches them, then try the pair
+   commands above once more.
+3. Still failing: Undo A for the config, leave the buds unpaired with this
+   machine, and report. The state to describe: "buds unpaired here; the
+   phone still holds its pairing". This machine's other devices are
+   unaffected, and the buds work on the phone meanwhile.
+
+The way back to the Classic pairing is exactly the pair commands above, with
+the buds' LE Audio setting switched back to Classic first (Undo B). No file
+holds the old key.
 
 ## Step 4. Question 1: does the AX210 set up CIS? (READ)
 
