@@ -109,9 +109,13 @@ transport until m1's answers are in `knowledge/`.
 3. Does multipoint survive LE Audio, and must the phone also be on LE Audio?
 4. With both hosts on LE Audio, does the phone keep LE Audio or still fall back?
 5. Does the WF-1000XM6 report `connection_mode` as writable over MDR? (The
-   WH-1000XM6 reports it `false`.)
+   WH-1000XM6 reports it `false`.) **Open:** MDR has no writable flag; the
+   buds read it and offer three modes. Only an m3 write with read-back, on the
+   owner's go, answers it (`knowledge/xm6-mdr-reads.md`).
 6. Does holding the MDR RFCOMM channel block Sony's Android app? What sharing
-   policy works?
+   policy works? **Partial:** on the same host, a second RFCOMM client gets
+   `EBUSY` while the first holds channel 9. Android coexistence is not
+   tested yet; until it is, open, read, close (`knowledge/xm6-mdr-reads.md`).
 
 ## References (read, port with attribution, never vendor blindly)
 

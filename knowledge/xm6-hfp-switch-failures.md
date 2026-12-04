@@ -11,7 +11,7 @@ verified:
 
 - Chip: Intel AX210, firmware `ibt-0041-0041.sfi`, 5.26. The MediaTek MT7925
   was replaced 2026-11-02.
-- Buds: WF-1000XM6, on `bluez_card.58_18_62_63_C5_D0`, on Classic with AAC for
+- Buds: WF-1000XM6, on `bluez_card.58_18_62_xx_xx_xx`, on Classic with AAC for
   music and mSBC for the mic (LC3-SWB excluded by a drop-in in shokupan).
 - Failures on 2026-11-30 (8), 12-01 (7), 12-02 (1), 12-03 (9) for
   `Failure in Bluetooth audio transport`. The kernel logs `SCO packet for unknown
@@ -34,4 +34,4 @@ verified:
 # Related
 
 - `docs/PLAN.md` § Goal, pain point 2.
-- LE Audio would avoid the switch entirely. See `docs/tasks/m1-spike/`.
+- LE Audio would avoid the switch entirely. See GitHub issue #3 (LE Audio test plan).
