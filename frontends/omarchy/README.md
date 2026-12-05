@@ -67,7 +67,7 @@ WirePlumber or pairing, and the daemon is read-only. Run from a checkout on `mai
    install -Dm755 target/release/xmbuds ~/.local/bin/xmbuds
    ```
 
-2. Install and start the user unit, with `ExecStart` pointing at the copy:
+2. Install and start the user unit (its `ExecStart` is already `%h/.local/bin/xmbudsd`):
 
    ```bash
    mkdir -p ~/.config/systemd/user
@@ -83,13 +83,17 @@ WirePlumber or pairing, and the daemon is read-only. Run from a checkout on `mai
 3. Link the plugin and put it in the bar (shell.json hot-reloads, no restart):
 
    ```bash
-   ln -s "$PWD/frontends/omarchy" ~/.config/omarchy/plugins/xmbuds.panel
+   ln -sfn "$PWD/frontends/omarchy" ~/.config/omarchy/plugins/xmbuds.panel
    omarchy bar put xmbuds.panel --section right --index 0
    ```
 
    Check: `xmbuds.panel` is in `bar.layout.right` of `~/.config/omarchy/shell.json`, the icon shows in the bar, and a click opens the panel under it.
    The widget hides itself when no earbuds are connected (`hideWhenDisconnected`, default on).
    The shell logs a harmless `Module path ... is outside of the config folder` warning for the link.
+
+`~/.config/omarchy/shell.json` is a real file. On the owner's machine `~/shokupan` tracks a copy of it
+that has no `xmbuds.panel`, so a shokupan sync can drop the bar entry. This install does not touch
+`~/shokupan`; re-run the `omarchy bar put` line if the icon disappears.
 
 The link points at the checkout, so a checkout on another branch changes what the bar shows. Keep the
 checkout on `main`, or copy the folder instead of linking it.
