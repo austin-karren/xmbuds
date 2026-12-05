@@ -70,9 +70,7 @@ WirePlumber or pairing, and the daemon is read-only. Run from a checkout on `mai
 2. Install and start the user unit (its `ExecStart` is already `%h/.local/bin/xmbudsd`):
 
    ```bash
-   mkdir -p ~/.config/systemd/user
-   sed 's#^ExecStart=.*#ExecStart=%h/.local/bin/xmbudsd#' packaging/systemd/xmbudsd.service \
-     > ~/.config/systemd/user/xmbudsd.service
+   install -Dm644 packaging/systemd/xmbudsd.service ~/.config/systemd/user/xmbudsd.service
    systemctl --user daemon-reload
    systemctl --user enable --now xmbudsd
    ```
