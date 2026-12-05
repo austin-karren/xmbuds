@@ -54,11 +54,60 @@ frontends/omarchy/preview/watch-check.sh        # swap, remove and re-create the
 with `grim`. It reads the live Omarchy theme and nothing else of the machine. It needs a running
 Hyprland session.
 
-## Install (not done by this PR)
+## Install (dev install from a checkout)
 
-Not installed anywhere yet. Packaging is m5. The Pods route is a link at
-`~/.config/omarchy/plugins/xmbuds.panel` to this folder (or `/usr/share/xmbuds/plugin`), then
-`omarchy bar` to place the widget. That touches the live bar, so it waits for the owner's go.
+Done once on the owner's machine on 2026-12-04. Packaging is m5. Nothing here touches `/etc`, BlueZ,
+WirePlumber or pairing, and the daemon is read-only. Run from a checkout on `main`.
+
+1. Build and copy the binaries (copies, not links, so a rebuild in a worktree cannot break the install):
+
+   ```bash
+   cargo build --release -p xmbuds-daemon
+   install -Dm755 target/release/xmbudsd ~/.local/bin/xmbudsd
+   install -Dm755 target/release/xmbuds ~/.local/bin/xmbuds
+   ```
+
+2. Install and start the user unit (its `ExecStart` is already `%h/.local/bin/xmbudsd`):
+
+   ```bash
+   install -Dm644 packaging/systemd/xmbudsd.service ~/.config/systemd/user/xmbudsd.service
+   systemctl --user daemon-reload
+   systemctl --user enable --now xmbudsd
+   ```
+
+   Check: `systemctl --user is-active xmbudsd` prints `active`, `xmbuds status` prints the earbuds, and
+   `~/.local/state/xmbuds/status.json` has `"connected": true`.
+
+3. Link the plugin and put it in the bar (shell.json hot-reloads, no restart):
+
+   ```bash
+   ln -sfn "$PWD/frontends/omarchy" ~/.config/omarchy/plugins/xmbuds.panel
+   omarchy bar put xmbuds.panel --section right --index 0
+   ```
+
+   Check: `xmbuds.panel` is in `bar.layout.right` of `~/.config/omarchy/shell.json`, the icon shows in the bar, and a click opens the panel under it.
+   The widget hides itself when no earbuds are connected (`hideWhenDisconnected`, default on).
+   The shell logs a harmless `Module path ... is outside of the config folder` warning for the link.
+
+`~/.config/omarchy/shell.json` is a real file. On the owner's machine `~/shokupan` tracks a copy of it
+that has no `xmbuds.panel`, so a shokupan sync can drop the bar entry. This install does not touch
+`~/shokupan`; re-run the `omarchy bar put` line if the icon disappears.
+
+The link points at the checkout, so a checkout on another branch changes what the bar shows. Keep the
+checkout on `main`, or copy the folder instead of linking it.
+
+## Uninstall
+
+```bash
+# 1. Delete the `{ "id": "xmbuds.panel" }` entry from bar.layout.right in ~/.config/omarchy/shell.json
+#    (`omarchy bar` has no remove command).
+# 2. Then:
+rm ~/.config/omarchy/plugins/xmbuds.panel
+systemctl --user disable --now xmbudsd
+rm ~/.config/systemd/user/xmbudsd.service ~/.local/bin/xmbudsd ~/.local/bin/xmbuds
+systemctl --user daemon-reload
+rm -r ~/.local/state/xmbuds   # optional: the status file
+```
 
 ## Where this differs from Pods
 
