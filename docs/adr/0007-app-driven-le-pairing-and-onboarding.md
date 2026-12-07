@@ -31,7 +31,8 @@ goes back into onboarding (section 5: when no XM6 bond remains). His rules for t
    works and the LE option is greyed out. Pressing the greyed option starts LE
    onboarding: the first-run host setup if needed (ADR-0006 section 2), then
    pairing.
-3. The app opens from the desktop's app menu (Omarchy, KDE Plasma and GNOME),
+3. The app opens from the desktop's app menu (Omarchy, KDE Plasma and GNOME; widened to
+   every desktop, section 6),
    because with no paired buds there is no bar or tray entry to start from
    (Omarchy's icon hides: `Panel.qml:23`, `hideWhenDisconnected`).
 
@@ -190,6 +191,13 @@ available way back in.
   setup window and **relaunches the app into its home**: the top bar on Omarchy,
   the tray on KDE, GNOME and the SNI tray. Only the default home differs per
   desktop; the entry is the same everywhere.
+  - **"Tray" means each desktop's own frontend** (ADR-0003/PLAN): the Plasma
+    widget on KDE, the GNOME Shell extension's indicator on GNOME, the SNI tray
+    app elsewhere. Stock GNOME shows no SNI tray without the AppIndicator
+    extension, so GNOME's home is its own extension, not the SNI app.
+  - **On Omarchy, "relaunch" means** making sure `omarchy-shell` has the
+    plugin loaded, and the bar icon overriding `hideWhenDisconnected` when no
+    XM6 bond exists so it can show onboarding. The build issue states both.
 - **One standalone setup window, shared by all desktops** (decided here). A
   GNOME quick-settings item and a Plasma applet cannot be opened from a launcher
   the way Omarchy's IPC (`omarchy-shell xmbuds open`, target `xmbuds`, method
