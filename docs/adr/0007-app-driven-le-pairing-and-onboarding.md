@@ -23,7 +23,7 @@ then `trust` and `connect`, worked with no prompt, and WirePlumber then chose
 The owner's requirements, in his words: the app owns Linux LE compatibility and
 pairing; onboarding is GUI pop-ups, no terminal; when onboarding is complete the
 top-bar app has all basic features; if the buds are reset or unpaired, the app
-goes back into onboarding. His rules for this spec:
+goes back into onboarding (section 5: when no XM6 bond remains). His rules for this spec:
 
 1. LE pairing is only needed for LE. Classic works with no onboarding, and all
    of ADR-0003 works on Classic.
@@ -158,14 +158,22 @@ pairing again; the buds' side may need its own reset.
 
 ### 5. Re-entry
 
-Re-entry fires only on a host that had an LE bond for the buds (recorded in
-the app's state when Verify reached Done, or an LE identity of the buds seen
-bonded in BlueZ). There, the daemon sets `onboarding: needed` when that LE
-bond is removed (`InterfacesRemoved`), turns `Paired: false`, or fails to
-connect while the buds advertise as discoverable. A Classic-only user who
-forgets the buds gets no LE card (rule 1); the LE option just stays greyed. The panel then offers the flow again (a
-card, never a modal and never automatic pairing). Not yet tested: a reset on
-the buds' side, forgetting on the buds' side (`knowledge/xm6-le-pairing-onboarding.md`).
+Onboarding is *needed* only under one rule, the same one section 6 uses for
+the bar: **BlueZ holds no bonded XM6 device, in either mode** (a device matched
+as in section 3, Classic or LE). It is a live read of BlueZ, not a stored flag,
+so a reset done outside the app (`bluetoothctl remove`, the Omarchy menu) brings
+onboarding back, and a bond that existed before install counts as a record.
+That is the case the owner's "reset or unpaired" means: it holds only when no
+record remains.
+
+- A connect failure while a bond exists never raises onboarding or a card. It
+  goes to status and its message (ADR-0005/0006 wording).
+- Losing the LE bond while a Classic bond remains only greys the LE option with
+  its reason; no card. A Classic-only user who forgets the buds gets no LE card
+  (rule 1); with no bond left, the rule above applies.
+- When onboarding is needed the panel offers the flow (a card, never a modal,
+  never automatic pairing). Not yet tested: a reset on the buds' side, forgetting
+  on the buds' side (`knowledge/xm6-le-pairing-onboarding.md`).
 
 ### 6. How the app opens: an app-menu entry and one setup window
 
@@ -203,15 +211,13 @@ available way back in.
   determined deterministically, so:
   - the app is always openable from the app-menu entry; that is the onboarding
     path;
-  - the bar icon shows the onboarding entry **only when the buds have never
-    connected to this host in either mode** (Classic or LE);
-  - once any connection has been made in either mode, the bar icon does not
-    show onboarding. LE onboarding is then reached from the app (the greyed LE
-    option) or the app-menu entry.
-  "Ever connected" is a flag the daemon records in its state when it first sees
-  an XM6 connected over either identity, and it is cleared by nothing but
-  Forget. TODO: whether a bond BlueZ already holds from before install counts
-  as "connected"; the build issue decides and states it.
+  - the bar icon shows the onboarding entry **only when BlueZ holds no bonded
+    XM6 device, in either mode** (Classic or LE; matched as in section 3). It is
+    a live test, with no sticky "ever connected" flag, so the owner's resets
+    outside the app bring it back, and a bond from before install counts (this
+    settles the earlier TODO);
+  - when a bond exists, the bar icon does not show onboarding. LE onboarding is
+    then reached from the app (the greyed LE option) or the app-menu entry.
 - Whether Omarchy's panel opens while its icon is hidden is not needed for the
   window. The `omarchy-shell xmbuds open` call stays for the panel itself, and
   the Omarchy desktop entry does not depend on it.
@@ -271,5 +277,5 @@ from CI.
 Core onboarding machine and `status.json` field; `xmbuds pair|forget` against
 BlueZ with the fake's pairing simulation; read-only scan to settle the
 identity count (owner's go); panel onboarding card and greyed LE option; desktop
-entry and the "never connected" bar-icon rule; re-entry signals in the daemon. Each is its own
+entry and the "no bonded XM6" bar-icon and re-entry rule (one live BlueZ test). Each is its own
 issue under milestone m3.

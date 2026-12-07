@@ -83,7 +83,7 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
   one standalone setup window and relaunching the app into its home (top bar on
   Omarchy, the tray elsewhere): without paired buds, or after the user closes the
   tray item, no bar or tray entry exists to get back in. The Omarchy bar icon
-  shows onboarding only while the buds have never connected to this host.
+  shows onboarding only while BlueZ holds no bonded XM6, in either mode (a live test).
 - **Listening modes.** The XM6's list, from the device, not Pods' list.
 - **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
 - **The daemon** (ADR-0004). Ours; `libmdr` is a port source only.
