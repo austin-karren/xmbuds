@@ -170,14 +170,18 @@ the buds' side, forgetting on the buds' side (`knowledge/xm6-le-pairing-onboardi
 ### 6. How the app opens: an app-menu entry and one setup window
 
 Owner rule (addendum, 2026-12-07): the app opens from the desktop's **app menu
-on Omarchy, KDE Plasma and GNOME**. With no paired buds there is no bar or
-tray entry (Omarchy's icon hides: `Panel.qml:23`, `hideWhenDisconnected`), so
-without a menu entry nobody can start pairing.
+on every desktop** (Omarchy, KDE Plasma, GNOME and the SNI tray; the owner
+widened it from three to all, see below). With no paired buds there is no bar
+or tray entry (Omarchy's icon hides: `Panel.qml:23`, `hideWhenDisconnected`),
+and a user can quit or close a tray item, so the menu entry is the always
+available way back in.
 
 - **One `.desktop` entry**, installed by the package, listed in each
   desktop's launcher. It must work with no buds paired and the daemon
-  reporting disconnected; it starts `xmbudsd` if needed (ADR-0004) and
-  shows the setup window.
+  reporting disconnected; it starts `xmbudsd` if needed (ADR-0004), shows the
+  setup window and **relaunches the app into its home**: the top bar on Omarchy,
+  the tray on KDE, GNOME and the SNI tray. Only the default home differs per
+  desktop; the entry is the same everywhere.
 - **One standalone setup window, shared by all desktops** (decided here). A
   GNOME quick-settings item and a Plasma applet cannot be opened from a launcher
   the way Omarchy's IPC (`omarchy-shell xmbuds open`, target `xmbuds`, method
@@ -188,12 +192,13 @@ without a menu entry nobody can start pairing.
   desktop's panel links to it ("Set up LE Audio") instead of hosting the
   pairing UI, so the flow exists once.
 - **Toolkit and packaging of the window** are not decided here. TODO: pick when
-  the build issue is written, so GNOME, KDE and Omarchy can all run it
+  the build issue is written, so GNOME, KDE, the tray and Omarchy can all run it
   (ADR-0004's one daemon, thin frontends).
-- **Owner answer, SNI tray (2026-12-07):** the tray frontend needs **no**
-  app-menu entry; the app lives in the tray. Desktops without a persistent
-  tray or bar entry for the app (Omarchy, and KDE and GNOME per the addendum)
-  do.
+- **Owner answer, app-menu entry on every desktop (2026-12-07, ~17:00,
+  supersedes the earlier answer that the tray needs none):** the SNI tray gets
+  the entry too. Reason: a user can quit or close the tray item, and the entry
+  brings it back by relaunching it into the tray. Default home: Omarchy = top
+  bar; other desktops (KDE, GNOME, SNI tray) = the tray.
 - **Owner answer, Omarchy bar icon (2026-12-07):** user intent cannot be
   determined deterministically, so:
   - the app is always openable from the app-menu entry; that is the onboarding

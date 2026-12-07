@@ -79,9 +79,10 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
   forgets the buds itself, on the user's press, from the frontend (never the
   daemon). Classic needs none of it; the LE option greys until LE is ready.
 - **App-menu entry and setup window** (ADR-0007). Pods @661ebdd ships no
-  `.desktop` file. We need one on Omarchy, KDE and GNOME, opening one standalone
-  setup window, because without paired buds no bar or tray entry exists to start
-  pairing. The SNI tray needs no entry (the app lives in the tray). The Omarchy bar icon
+  `.desktop` file. We need one on every desktop (Omarchy, KDE, GNOME, SNI tray), opening
+  one standalone setup window and relaunching the app into its home (top bar on
+  Omarchy, the tray elsewhere): without paired buds, or after the user closes the
+  tray item, no bar or tray entry exists to get back in. The Omarchy bar icon
   shows onboarding only while the buds have never connected to this host.
 - **Listening modes.** The XM6's list, from the device, not Pods' list.
 - **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
