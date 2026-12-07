@@ -2,6 +2,9 @@
 
 Status: proposed, 2026-12-04 (owner direction in chat; awaiting owner read of this ADR).
 
+*Section 3 amended by ADR-0007: the daemon still never pairs, but the frontend now
+pairs on the user's press, and the first switch to LE hands off to onboarding.*
+
 ## Context
 
 ADR-0002 carries dictation on LE Audio, and it said the system changes LE
@@ -317,7 +320,8 @@ ReadBack -> Done(target)                  a re-read shows the target mode
 - **Settle hold.** While `Pending`, incoming reads cannot overwrite the pending
   field (PLAN: optimistic UI with a settle hold), and the panel shows
   "Switching… the buds may disconnect".
-- **No tight loops, no connection control.** The daemon obeys ADR-0005: it
+- **No tight loops, no connection control (daemon).** *Superseded in part by
+  ADR-0007: pairing is the frontend's, on the user's press.* The daemon obeys ADR-0005: it
   waits for BlueZ to report the buds, opens the control link once per
   reconnect, and does not call `Connect`, `Pair`, `Remove` or `SetCardProfile`.
   If the buds do not reconnect by themselves, the message is "The buds

@@ -73,6 +73,15 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
   polkit-guarded helper, after a read-only capability check, and disables the
   LE Audio option with a reason when the hardware cannot. Classic is never
   enforced away.
+- **Pairing** (ADR-0007). Pods leaves pairing to `omarchy.bluetooth`
+  (`plugin-design-decisions.md` @661ebdd). The XM6 in LE mode advertises two
+  same-named identities the stock menu cannot pair, so the app pairs and
+  forgets the buds itself, on the user's press, from the frontend (never the
+  daemon). Classic needs none of it; the LE option greys until LE is ready.
+- **App-menu entry and setup window** (ADR-0007). Pods @661ebdd ships no
+  `.desktop` file. We need one on Omarchy, KDE and GNOME, opening one standalone
+  setup window, because without paired buds no bar or tray entry exists to start
+  pairing. Whether the SNI tray counts is an open question for the owner.
 - **Listening modes.** The XM6's list, from the device, not Pods' list.
 - **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
 - **The daemon** (ADR-0004). Ours; `libmdr` is a port source only.
@@ -97,6 +106,8 @@ GitHub issues are the task source; each milestone is a GitHub milestone
   otherwise a prompt only). First-run LE Audio setup (capability check,
   `main.conf` helper, setup state in `status.json`) before the connection-mode
   switcher, which is a state machine that expects the buds to drop and reconnect.
+  LE onboarding and pairing (ADR-0007): guided LE-on step, app-driven pairing of
+  the LE identity, forget, re-entry, and an app-menu entry.
   Codec display. No multipoint switcher (the mobile app handles it).
 - **m4 dictation**: only if LE Audio fails or is not adopted. HFP switching
   around dictation, replacing the forked WirePlumber script in
