@@ -81,7 +81,8 @@ Design rules taken from Pods' `knowledge/plugin-design-decisions.md`:
 - **App-menu entry and setup window** (ADR-0007). Pods @661ebdd ships no
   `.desktop` file. We need one on Omarchy, KDE and GNOME, opening one standalone
   setup window, because without paired buds no bar or tray entry exists to start
-  pairing. Whether the SNI tray counts is an open question for the owner.
+  pairing. The SNI tray needs no entry (the app lives in the tray). The Omarchy bar icon
+  shows onboarding only while the buds have never connected to this host.
 - **Listening modes.** The XM6's list, from the device, not Pods' list.
 - **Scope** (ADR-0003). A subset of Sony's app. Anything else needs an ADR.
 - **The daemon** (ADR-0004). Ours; `libmdr` is a port source only.

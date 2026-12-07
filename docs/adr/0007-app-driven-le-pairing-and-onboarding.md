@@ -190,15 +190,26 @@ without a menu entry nobody can start pairing.
 - **Toolkit and packaging of the window** are not decided here. TODO: pick when
   the build issue is written, so GNOME, KDE and Omarchy can all run it
   (ADR-0004's one daemon, thin frontends).
-- Not needed for the window: whether Omarchy's panel can open while its icon is
-  hidden. The `omarchy-shell xmbuds open` call stays for the panel itself, and
-  the Omarchy desktop entry does not depend on it. **Open question for the owner:** does the Omarchy bar icon stay visible
-  while onboarding is `needed` (`hideWhenDisconnected`, `Panel.qml:23`)? Until
-  he answers, it stays hidden and the menu entry is the only door.
-- **Open question for the owner:** does the SNI tray frontend (the fourth in
-  `docs/PLAN.md`) also get the entry and the link? The owner named Omarchy, KDE
-  and GNOME. Until he answers the ADR makes no commitment for the tray, and the
-  desktop entry still works on any desktop that reads `.desktop` files.
+- **Owner answer, SNI tray (2026-12-07):** the tray frontend needs **no**
+  app-menu entry; the app lives in the tray. Desktops without a persistent
+  tray or bar entry for the app (Omarchy, and KDE and GNOME per the addendum)
+  do.
+- **Owner answer, Omarchy bar icon (2026-12-07):** user intent cannot be
+  determined deterministically, so:
+  - the app is always openable from the app-menu entry; that is the onboarding
+    path;
+  - the bar icon shows the onboarding entry **only when the buds have never
+    connected to this host in either mode** (Classic or LE);
+  - once any connection has been made in either mode, the bar icon does not
+    show onboarding. LE onboarding is then reached from the app (the greyed LE
+    option) or the app-menu entry.
+  "Ever connected" is a flag the daemon records in its state when it first sees
+  an XM6 connected over either identity, and it is cleared by nothing but
+  Forget. TODO: whether a bond BlueZ already holds from before install counts
+  as "connected"; the build issue decides and states it.
+- Whether Omarchy's panel opens while its icon is hidden is not needed for the
+  window. The `omarchy-shell xmbuds open` call stays for the panel itself, and
+  the Omarchy desktop entry does not depend on it.
 
 ### 7. The mode switcher hands off to pairing
 
@@ -255,5 +266,5 @@ from CI.
 Core onboarding machine and `status.json` field; `xmbuds pair|forget` against
 BlueZ with the fake's pairing simulation; read-only scan to settle the
 identity count (owner's go); panel onboarding card and greyed LE option; desktop
-entry and the hidden-icon check; re-entry signals in the daemon. Each is its own
+entry and the "never connected" bar-icon rule; re-entry signals in the daemon. Each is its own
 issue under milestone m3.
