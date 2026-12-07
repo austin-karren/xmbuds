@@ -88,26 +88,38 @@ mode in the case; the window is about 5½ minutes, so the card shows a timer).
   (as `xmbuds setup` is, ADR-0006), against `org.bluez`, and prints progress the panel
   shows. The user never types it.
 - **Discover.** Start discovery for LE and BR/EDR only for the duration of the
-  flow and stop it after. A device is an XM6 when its Modalias is
-  `usb:v054Cp0F86…` **and** it advertises the Sony vendor UUID or ASCS, never by
-  name alone (the name is shared by both identities and by other Sony models).
+  flow and stop it after. **Before pairing**, a device is a candidate XM6 when
+  it advertises the Sony vendor UUID `1f60b5fa-…` **and** ASCS `184e`, with the
+  name `WF-1000XM6`; never by name alone (the name is shared by both identities
+  and by other Sony models). Modalias is not used here: an unpaired LE identity
+  shows none on this host, because BlueZ reads it from the DIS PnP ID after a
+  GATT connect (d-review's scan of 2026-12-07; journal `read_pnpid_cb() Error
+  reading PNP_ID`). **After pairing**, the app confirms Modalias
+  `usb:v054Cp0F86…`; on a mismatch it removes the bond it just made and fails
+  the step with "Not a WF-1000XM6".
 - **One entry.** The list shows one "WF-1000XM6" for both buds. The Classic
   identity is not offered to pair (below). LE entries are merged into one by
   the Coordinated Set membership BlueZ reports once one bud is bonded
-  (`org.bluez.DeviceSet1`, `Size`, `Rank`); before that, by Modalias and
-  being seen in the same pairing window. TODO: how many LE identities one
-  case advertises (one device, or one per bud) was not settled by the probe
-  (`knowledge/xm6-le-pairing-onboarding.md` saw one; the owner's test saw one
-  bud bonded of a Size-2 set). The build issue's first act is a read-only
-  scan on the owner's go, and this section is amended with the answer.
+  (`org.bluez.DeviceSet1`, `Size`, `Rank`); before that, by the advertised
+  UUIDs above and being seen in the same pairing window. TODO: how many LE
+  identities one case advertises (one device, or one per bud) was not settled
+  by the probe (`knowledge/xm6-le-pairing-onboarding.md` saw one; the owner's
+  test saw one bud bonded of a Size-2 set; out of pairing mode d-review saw two
+  random-address advertisers with ASCS, either per-bud identities or rotating
+  private addresses). The build issue's first act is a read-only scan on the
+  owner's go, and this section is amended with the answer.
 - **Pair.** Register the app's own agent with capability `NoInputNoOutput`
-  for the flow only and unregister it after; pair the first LE identity, then
+  for the flow only and unregister it after. It does not call
+  `RequestDefaultAgent`, so Omarchy's default agent is not displaced; `Pair()`
+  uses the calling process's agent. `NoInputNoOutput` means Just Works pairing,
+  with no MITM protection; that is what the buds offer and is accepted for
+  earbuds. Pair the first LE identity, then
   `trust`, then `connect`. The probe saw the link drop right after pairing and
   `connect` take 19 s: the step waits and retries within the window, it does not
   loop forever.
-- **The second bud.** Pair, trust and connect the second bud into the same set.
-  The app does not count on BlueZ adding it. If only one bud is in range or
-  advertising, the step says which and offers a retry.
+- **The second bud.** When a second LE identity of the same set is seen, pair,
+  trust and connect it too. The app does not count on BlueZ adding it. If none
+  is seen, the flow goes on with one (see Verify).
 - **Classic identity.** The app pairs only the LE identity. LE alone gave
   playback and the mic (`bap-duplex`), and the Classic identity left unpaired
   has no HFP to refuse. If a Classic bond or a stale entry of the buds is
@@ -124,10 +136,15 @@ mode in the case; the window is about 5½ minutes, so the card shows a timer).
   then retry". Entries BlueZ holds for the buds that are not paired are removed
   at the start of the flow, nothing else is.
 - **Verify, read back (AGENTS.md).** Done only when a re-read shows: every bud
-  `Paired`, `Bonded` and `Connected`; the set complete (Size and members
-  match); PipeWire shows a `bluez_card` with a `bap-*` profile whose codec is
-  LC3. Otherwise `Failed(step)` naming the step that did not show up (not
-  paired, not connected, second bud missing, no card, not LC3), with Retry. The
+  paired LE identity `Paired`, `Bonded` and `Connected`, with at least one;
+  PipeWire shows a `bluez_card` with a `bap-*` profile whose codec is LC3.
+  One LE identity with that card is Done (the probe's working run had exactly
+  that). When a second set member was seen, it must also be paired and
+  connected; when `DeviceSet1` reports a `Size` larger than the members bonded,
+  Done is shown with a note, not a failure. TODO: whether a complete set is
+  required is tied to the identity-count TODO above and is settled with it.
+  Otherwise `Failed(step)` naming the step that did not show up (not paired,
+  not connected, no card, not LC3), with Retry. The
   app never forces the PipeWire profile; whichever BAP profile WirePlumber picks
   counts (`bap-duplex` in the probe).
 
@@ -141,9 +158,12 @@ pairing again; the buds' side may need its own reset.
 
 ### 5. Re-entry
 
-The daemon watches BlueZ and sets `onboarding: needed` when a bonded XM6 is
-removed (`InterfacesRemoved`), turns `Paired: false`, or fails to connect while
-the buds advertise as discoverable. The panel then offers the flow again (a
+Re-entry fires only on a host that had an LE bond for the buds (recorded in
+the app's state when Verify reached Done, or an LE identity of the buds seen
+bonded in BlueZ). There, the daemon sets `onboarding: needed` when that LE
+bond is removed (`InterfacesRemoved`), turns `Paired: false`, or fails to
+connect while the buds advertise as discoverable. A Classic-only user who
+forgets the buds gets no LE card (rule 1); the LE option just stays greyed. The panel then offers the flow again (a
 card, never a modal and never automatic pairing). Not yet tested: a reset on
 the buds' side, forgetting on the buds' side (`knowledge/xm6-le-pairing-onboarding.md`).
 
@@ -172,8 +192,9 @@ without a menu entry nobody can start pairing.
   (ADR-0004's one daemon, thin frontends).
 - Not needed for the window: whether Omarchy's panel can open while its icon is
   hidden. The `omarchy-shell xmbuds open` call stays for the panel itself, and
-  the Omarchy desktop entry does not depend on it. TODO, open: whether to keep
-  the Omarchy bar icon visible while onboarding is `needed`.
+  the Omarchy desktop entry does not depend on it. **Open question for the owner:** does the Omarchy bar icon stay visible
+  while onboarding is `needed` (`hideWhenDisconnected`, `Panel.qml:23`)? Until
+  he answers, it stays hidden and the menu entry is the only door.
 - **Open question for the owner:** does the SNI tray frontend (the fourth in
   `docs/PLAN.md`) also get the entry and the link? The owner named Omarchy, KDE
   and GNOME. Until he answers the ADR makes no commitment for the tray, and the
@@ -220,7 +241,7 @@ from CI.
 ## Consequences
 
 - New user-pressed power over the owner's devices: pairing and removal of the
-  XM6's bonds. It is why the flow is pressed, confirmed, matched by Modalias and
+  XM6's bonds. It is why the flow is pressed, confirmed, matched by advertised UUIDs, confirmed by Modalias after pairing and
   verified by read-back, and why the daemon stays out of it.
 - Pods difference: see `docs/PLAN.md`. Pods' pairing-free daemon stays the
   model for everything after onboarding.
