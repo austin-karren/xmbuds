@@ -37,7 +37,7 @@ With `in_use_by_other` set (ADR-0005) the header says so and a line explains it.
 | `PanelBody.qml` | The sections. Also what the preview draws. |
 | `Service.qml` | Watches and reads `status.json`. No setters. |
 | `Model.js` | Parses the document and holds every label. Plain JS, tested in node. |
-| `*Row.qml`, `ToggleMark.qml`, `BudsIcon.qml`, `Palette.js` | Row types, the mark and the theme inks. |
+| `*Row.qml` (the switch is the shell's own `ToggleSwitch`), `BudsIcon.qml`, `Palette.js` | Row types, the mark and the theme inks. |
 | `fixtures/` | Sample `status.json` files. `tests/make-fixtures.js` writes them. |
 | `preview/` | Renders the panel in a window for a screenshot. Installs nothing. |
 

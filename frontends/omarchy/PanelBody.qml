@@ -22,11 +22,8 @@ Column {
   readonly property var colors: ({
     foreground: inks.foreground, quiet: inks.quiet, urgent: inks.urgent,
     trackFill: Style.selectedFillFor(fg, Commons.Color.accent, Commons.Color.urgent),
-    toggleOffFill: Style.normalFillFor(fg, Commons.Color.accent, Commons.Color.urgent),
     meterTrack: inks.meterTrack, meterFill: inks.meterFill, lowBattery: inks.lowBattery,
     glyph: inks.glyph, sliderTrack: inks.sliderTrack, sliderFill: inks.sliderFill,
-    toggleOn: inks.toggleOn, toggleOff: inks.toggleOff,
-    toggleOnKnob: inks.toggleOnKnob, toggleOffKnob: inks.toggleOffKnob
   })
 
   // A control shows only when the device lists it, and only while connected.
@@ -50,6 +47,7 @@ Column {
     BudsIcon {
       iconSize: Style.font.displayLarge
       color: body.live ? body.inks.foreground : body.inks.quiet
+      detail: Qt.tint(body.bg, Qt.rgba(body.fg.r, body.fg.g, body.fg.b, 0.38))
     }
 
     ColumnLayout {
