@@ -24,7 +24,9 @@ need a system change is a decision for the owner, written as an ADR, not code.
 The WF-1000XM6 is the owner's primary call device. Any step that unpairs,
 re-pairs, switches LE Audio on or off, or writes a device setting must be
 reversible, read back the device state before and after, and run only on the
-owner's explicit go. Reads are fine.
+owner's explicit go. Reads are fine. The app itself pairs and forgets the buds
+only on the user's press in onboarding (ADR-0007), never from the daemon, a
+test or CI.
 
 ## Every write is read back
 

@@ -2,6 +2,9 @@
 
 Status: proposed, 2026-12-04 (owner ruling in chat; awaiting owner read of this ADR).
 
+See ADR-0007: pairing and forgetting the buds are the frontend's, on the user's
+press; this ADR's control-link policy is unchanged.
+
 ## Context
 
 The buds take one MDR control client at a time. Two probes on this host:
