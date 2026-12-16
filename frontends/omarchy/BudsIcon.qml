@@ -16,8 +16,8 @@ Item {
   property color detail: Qt.rgba(color.r * 0.35, color.g * 0.35, color.b * 0.35, 1)
   // One tone, no meshes: for the bar.
   property bool mono: false
-  // Width over height. The pair is wider than tall, so the header gives it room; 1 fits a square slot.
-  property real aspect: 1.7
+  // Width over height. 1 is a square slot; 1.15 keeps the pair close to the footprint of the earlier mark.
+  property real aspect: 1.15
   width: iconSize * aspect
   height: iconSize
   implicitWidth: iconSize * aspect

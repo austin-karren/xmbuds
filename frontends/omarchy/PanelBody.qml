@@ -48,7 +48,7 @@ Column {
     spacing: Style.spacing.panelGap
 
     BudsIcon {
-      iconSize: Math.round(Style.font.displayLarge * 1.2)
+      iconSize: Style.font.displayLarge
       color: body.live ? body.inks.foreground : body.inks.quiet
       detail: Qt.tint(body.bg, Qt.rgba(body.fg.r, body.fg.g, body.fg.b, 0.38))
     }
