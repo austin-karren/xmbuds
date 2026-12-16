@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import qs.Commons
+import qs.Ui
 import "Model.js" as Model
 
 // Read-only row. Layout follows superultrainc/pods @ 661ebdd (MIT) ToggleRow.qml.
@@ -46,6 +47,8 @@ Item {
       }
     }
 
-    ToggleMark { id: mark; colors: switchRow.colors; Layout.alignment: Qt.AlignVCenter; checked: switchRow.checked }
+    // The shell's own ToggleSwitch (Ui/ToggleSwitch.qml), so it matches every native toggle. Display only:
+    // no click, no cursor ring (m2 is read-only).
+    ToggleSwitch { id: mark; Layout.alignment: Qt.AlignVCenter; checked: switchRow.checked; interactive: false }
   }
 }

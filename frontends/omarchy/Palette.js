@@ -16,10 +16,6 @@ function inks(fg, bg, accent, urgent, quietOpacity) {
     glyph: fg,
     sliderTrack: rgba(fg, 0.18),
     sliderFill: fg,
-    toggleOn: accent,
-    toggleOff: rgba(fg, 0.4),
-    toggleOnKnob: accent,
-    toggleOffKnob: rgba(fg, 0.85),
     hint: rgba(accent, 0.12),
     hintBorder: rgba(accent, 0.5)
   }
